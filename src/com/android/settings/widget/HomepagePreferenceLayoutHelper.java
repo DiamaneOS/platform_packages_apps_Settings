@@ -29,6 +29,8 @@ import com.android.settingslib.widget.SettingsThemeHelper;
 /** Helper for homepage preference to manage layout. */
 public class HomepagePreferenceLayoutHelper {
 
+    final TallyLamp mLamp;
+
     private View mIcon;
     private View mText;
     private View mAlertFrame;
@@ -44,9 +46,13 @@ public class HomepagePreferenceLayoutHelper {
     public interface HomepagePreferenceLayout {
         /** Returns a {@link HomepagePreferenceLayoutHelper}  */
         HomepagePreferenceLayoutHelper getHelper();
+
+        /** Tally: sets the entry's state lamp and redraws the entry if it changed. */
+        void setLampState(@TallyLamp.LampState int state);
     }
 
     public HomepagePreferenceLayoutHelper(Preference preference) {
+        mLamp = new TallyLamp(preference);
         // Tally: the expressive homepage (the phone's) uses Tally's row.
         preference.setLayoutResource(
                 SettingsThemeHelper.isExpressiveTheme(preference.getContext())
@@ -116,5 +122,6 @@ public class HomepagePreferenceLayoutHelper {
         setIconPaddingStart(mIconPaddingStart);
         setTextPaddingStart(mTextPaddingStart);
         setAlert(mAlertValue);
+        mLamp.bindLamp(holder);
     }
 }
