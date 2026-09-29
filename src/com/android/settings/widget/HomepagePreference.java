@@ -64,6 +64,13 @@ public class HomepagePreference extends Preference implements
         return mHelper;
     }
 
+    @Override
+    public void setLampState(@TallyLamp.LampState int state) {
+        if (mHelper.mLamp.setLampState(state)) {
+            notifyChanged();
+        }
+    }
+
     /**
      * Set the alert count to show for this Preference.
      */
