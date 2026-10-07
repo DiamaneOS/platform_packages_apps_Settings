@@ -630,6 +630,20 @@
     "type": "boolean"
   },
   {
+    "preference_key": "vendor_security_key",
+    "screen_key": "firmware_version",
+    "file_name": "FirmwareVersionScreen.kt",
+    "writable": false,
+    "type": "unknown"
+  },
+  {
+    "preference_key": "firmware_release_key",
+    "screen_key": "firmware_version",
+    "file_name": "FirmwareVersionScreen.kt",
+    "writable": false,
+    "type": "unknown"
+  },
+  {
     "preference_key": "module_version",
     "screen_key": "firmware_version",
     "file_name": "MainlineModuleVersionPreference.kt",
