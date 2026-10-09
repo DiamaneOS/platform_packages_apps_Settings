@@ -14,8 +14,11 @@
 package com.android.settings.display;
 
 import android.content.Context;
+import android.hardware.display.AmbientDisplayConfiguration;
+import android.os.UserHandle;
 import android.provider.Settings;
 
+import androidx.annotation.VisibleForTesting;
 import androidx.preference.Preference;
 import androidx.preference.TwoStatePreference;
 
@@ -27,8 +30,16 @@ public class TapToWakePreferenceController extends AbstractPreferenceController 
 
     private static final String KEY_TAP_TO_WAKE = "tap_to_wake";
 
+    private AmbientDisplayConfiguration mAmbientConfig;
+
     public TapToWakePreferenceController(Context context) {
         super(context);
+    }
+
+    @VisibleForTesting
+    TapToWakePreferenceController setConfig(AmbientDisplayConfiguration config) {
+        mAmbientConfig = config;
+        return this;
     }
 
     @Override
@@ -44,16 +55,31 @@ public class TapToWakePreferenceController extends AbstractPreferenceController 
 
     @Override
     public void updateState(Preference preference) {
-        int value = Settings.Secure.getInt(
-                mContext.getContentResolver(), Settings.Secure.DOUBLE_TAP_TO_WAKE, 0);
-        ((TwoStatePreference) preference).setChecked(value != 0);
+        final boolean checked;
+        if (DozeDoubleTapWake.usesDozeDoubleTap(mContext, getAmbientConfig())) {
+            checked = getAmbientConfig().doubleTapGestureEnabled(UserHandle.myUserId());
+        } else {
+            checked = Settings.Secure.getInt(
+                    mContext.getContentResolver(), Settings.Secure.DOUBLE_TAP_TO_WAKE, 0) != 0;
+        }
+        ((TwoStatePreference) preference).setChecked(checked);
     }
 
     @Override
     public boolean onPreferenceChange(Preference preference, Object newValue) {
         boolean value = (Boolean) newValue;
-        Settings.Secure.putInt(
-                mContext.getContentResolver(), Settings.Secure.DOUBLE_TAP_TO_WAKE, value ? 1 : 0);
+        Settings.Secure.putInt(mContext.getContentResolver(),
+                DozeDoubleTapWake.usesDozeDoubleTap(mContext, getAmbientConfig())
+                        ? Settings.Secure.DOZE_DOUBLE_TAP_GESTURE
+                        : Settings.Secure.DOUBLE_TAP_TO_WAKE,
+                value ? 1 : 0);
         return true;
+    }
+
+    private AmbientDisplayConfiguration getAmbientConfig() {
+        if (mAmbientConfig == null) {
+            mAmbientConfig = new AmbientDisplayConfiguration(mContext);
+        }
+        return mAmbientConfig;
     }
 }

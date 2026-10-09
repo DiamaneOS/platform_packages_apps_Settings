@@ -21,6 +21,7 @@ import android.hardware.display.AmbientDisplayConfiguration
 import android.os.UserHandle
 import android.provider.Settings.Secure
 import com.android.settings.R
+import com.android.settings.display.DozeDoubleTapWake
 import com.android.settings.flags.Flags
 import com.android.settingslib.metadata.IntroducedVersion.API_CINNAMON_BUN
 import com.android.settingslib.metadata.ProvidePreferenceScreen
@@ -43,7 +44,12 @@ class DoubleTapApiScreen :
     init {
         flag { Flags.catalystMigration26q2() }
         precondition(R.string.double_tap_screen_preconditions) {
-            if (AmbientDisplayConfiguration(context).doubleTapSensorAvailable()) {
+            val config = AmbientDisplayConfiguration(context)
+            // Display > Tap to wake switches the same setting on such devices
+            if (
+                config.doubleTapSensorAvailable() &&
+                    !DozeDoubleTapWake.usesDozeDoubleTap(context, config)
+            ) {
                 Allowed
             } else {
                 HardwareUnsupported(R.string.double_tap_screen_hardware_unsupported)
