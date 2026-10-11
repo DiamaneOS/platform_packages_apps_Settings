@@ -686,11 +686,11 @@
     "type": "string"
   },
   {
-    "preference_key": "peak_refresh_rate",
+    "preference_key": "diamaneos_refresh_rate",
     "screen_key": "display_settings_screen",
     "file_name": "PeakRefreshRateSwitchPreference.kt",
     "writable": true,
-    "type": "boolean"
+    "type": "unknown"
   },
   {
     "preference_key": "prf_2g_network_protection_enabled",
