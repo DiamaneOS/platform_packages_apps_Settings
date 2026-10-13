@@ -101,6 +101,9 @@ import com.android.settings.password.LockSettingsOnboardingProto.OnboardingActio
 import com.android.settings.password.LockSettingsOnboardingProto.OnboardingScreen;
 import com.android.settings.password.metrics.LockSettingsOnboardingEvent;
 import com.android.settings.password.metrics.LockSettingsOnboardingHelper;
+import com.android.settings.password.passphrase.LockLabels;
+import com.android.settings.password.passphrase.LockPickerOrder;
+import com.android.settings.password.passphrase.StackedDialogButtons;
 import com.android.settings.safetycenter.LockScreenSafetySource;
 import com.android.settings.search.SearchFeatureProvider;
 import com.android.settings.security.screenlock.AutoPinConfirmPreferenceController;
@@ -111,6 +114,7 @@ import com.android.settings.security.screenlock.PinPrivacyPreferenceController;
 import com.android.settings.security.screenlock.PowerButtonInstantLockPreferenceController;
 import com.android.settingslib.RestrictedPreference;
 import com.android.settingslib.core.AbstractPreferenceController;
+import com.android.settingslib.utils.ThreadUtils;
 import com.android.settingslib.widget.FooterPreference;
 
 import com.google.android.setupcompat.util.WizardManagerHelper;
@@ -214,6 +218,10 @@ public class ChooseLockGeneric extends SettingsActivity {
         private ChooseLockGenericController mController;
         private int mUnificationProfileId = UserHandle.USER_NULL;
         private LockscreenCredential mUnificationProfileCredential;
+        // Whether the phone generates the passphrase or PIN that is set next.
+        private boolean mGenerate;
+        // Set while the lock is being removed off the main thread.
+        private boolean mRemovingLock;
 
         @Nullable
         private PatternVisiblePreferenceController mPatternVisiblePreferenceController;
@@ -312,6 +320,8 @@ public class ChooseLockGeneric extends SettingsActivity {
             mForBiometrics = intent.getBooleanExtra(
                     ChooseLockSettingsHelper.EXTRA_KEY_FOR_BIOMETRICS, false);
             mWaitingForBiometricEnrollment = mForBiometrics || mForFingerprint || mForFace;
+            // Only matters when the kind of lock is named by the intent as well.
+            mGenerate = intent.getBooleanExtra(ChooseLockPassword.EXTRA_KEY_GENERATED, false);
 
             mExtraLockScreenTitleResId = intent.getIntExtra(EXTRA_KEY_CHOOSE_LOCK_SCREEN_TITLE, -1);
             mExtraLockScreenDescriptionResId =
@@ -552,6 +562,12 @@ public class ChooseLockGeneric extends SettingsActivity {
                 // unlock method to an insecure one
                 showFactoryResetProtectionWarningDialog(key);
                 return true;
+            } else if (!isUnlockMethodSecure(key)) {
+                // There is no lock and none is wanted. Say what that means before it stays so.
+                FactoryResetProtectionWarningDialog.newInstance(
+                        R.string.tally_lock_none_title, 0 /* messageRes */, key)
+                        .show(getChildFragmentManager(), TAG_FRP_WARNING_DIALOG);
+                return true;
             } else if (KEY_SKIP_FINGERPRINT.equals(key) || KEY_SKIP_FACE.equals(key)
                     || KEY_SKIP_BIOMETRICS.equals(key)) {
                 mWaitingForBiometricEnrollment = false;
@@ -764,6 +780,7 @@ public class ChooseLockGeneric extends SettingsActivity {
                 disableUnusablePreferences();
                 updatePreferenceText();
                 updateCurrentPreference();
+                LockPickerOrder.apply(getPreferenceScreen());
             } else if (!isRecreatingActivity) {
                 // Don't start the activity again if we are recreated for configuration change
                 updateUnlockMethodAndFinish(quality, false, true /* chooseLockSkipped */);
@@ -916,6 +933,20 @@ public class ChooseLockGeneric extends SettingsActivity {
                         getBiometricsPreferenceTitle(ScreenLockType.PASSWORD));
             }
 
+            if (mForFingerprint || mForFace || mForBiometrics) {
+                // Every choice keeps the name it has in the plain picker, with the biometric
+                // after it: "Passphrase • Fingerprint", "Own passphrase • Fingerprint".
+                for (ScreenLockType lock : ScreenLockType.values()) {
+                    if (lock == ScreenLockType.PATTERN || lock == ScreenLockType.PIN
+                            || lock == ScreenLockType.PASSWORD || lock.isGenerated()) {
+                        setPreferenceTitle(lock, mForBiometrics
+                                ? getBiometricsPreferenceTitle(lock)
+                                : BiometricUtils.getCombinedScreenLockOptions(getContext(),
+                                        mController.getTitle(lock), mForFingerprint, mForFace));
+                    }
+                }
+            }
+
             if (mManagedPasswordProvider.isSettingManagedPasswordSupported()) {
                 setPreferenceTitle(ScreenLockType.MANAGED,
                         mManagedPasswordProvider.getPickerOptionTitle(mForFingerprint));
@@ -986,8 +1017,18 @@ public class ChooseLockGeneric extends SettingsActivity {
             if (mLockPatternUtils.isLockScreenDisabled(credentialOwner)) {
                 return ScreenLockType.NONE;
             }
-            return ScreenLockType.fromQuality(
+            ScreenLockType lock =
+                    ScreenLockType.fromQuality(
+                            mLockPatternUtils.getKeyguardStoredPasswordQuality(credentialOwner));
+            // The row that says what the lock is worth: a strong password is on "Passphrase",
+            // a weaker one on "Own passphrase", a PIN the phone generated on its own row.
+            final ScreenLockType row = LockLabels.currentPickerRow(mLockPatternUtils,
+                    credentialOwner,
                     mLockPatternUtils.getKeyguardStoredPasswordQuality(credentialOwner));
+            if (row != null) {
+                lock = row;
+            }
+            return lock;
         }
 
         /***
@@ -1031,7 +1072,8 @@ public class ChooseLockGeneric extends SettingsActivity {
                             .setForBiometrics(mForBiometrics)
                             .setUserId(mUserId)
                             .setReturnCredentials(mReturnCredentials)
-                            .setRequestGatekeeperPasswordHandle(mRequestGatekeeperPasswordHandle);
+                            .setRequestGatekeeperPasswordHandle(mRequestGatekeeperPasswordHandle)
+                            .setGenerated(mGenerate);
             builder.setForSupervisionReset(
                     getIntent().getBooleanExtra(
                             ChooseLockPassword.EXTRA_KEY_FOR_SUPERVISION_RESET,
@@ -1120,8 +1162,8 @@ public class ChooseLockGeneric extends SettingsActivity {
                 if (mUserPassword != null) {
                     // No need to call setLockCredential if the user currently doesn't
                     // have a password
-                    mLockPatternUtils.setLockCredential(
-                            LockscreenCredential.createNone(), mUserPassword, mUserId);
+                    removeLockInBackground(disabled);
+                    return;
                 }
                 mLockPatternUtils.setLockScreenDisabled(disabled, mUserId);
                 getActivity().setResult(Activity.RESULT_OK);
@@ -1130,6 +1172,43 @@ public class ChooseLockGeneric extends SettingsActivity {
                 uploadMetrics(RESULT_FINISHED, true /* addScreenInfo */);
                 finish();
             }
+        }
+
+        /**
+         * Removes the screen lock and finishes. Removing checks the current lock first, which
+         * takes about a second on this phone, so it is not done on the main thread.
+         */
+        private void removeLockInBackground(boolean disabled) {
+            if (mRemovingLock) {
+                return;
+            }
+            mRemovingLock = true;
+            final PreferenceScreen screen = getPreferenceScreen();
+            if (screen != null) {
+                screen.setEnabled(false);
+            }
+            final LockPatternUtils utils = mLockPatternUtils;
+            final LockscreenCredential current = mUserPassword.duplicate();
+            final int userId = mUserId;
+            final Context appContext = getContext().getApplicationContext();
+            ThreadUtils.postOnBackgroundThread(() -> {
+                try {
+                    utils.setLockCredential(LockscreenCredential.createNone(), current, userId);
+                    utils.setLockScreenDisabled(disabled, userId);
+                } catch (RuntimeException e) {
+                    Log.e(TAG, "Failed to remove the screen lock", e);
+                } finally {
+                    current.zeroize();
+                }
+                ThreadUtils.postOnMainThread(() -> {
+                    LockScreenSafetySource.onLockScreenChange(appContext);
+                    final Activity activity = getActivity();
+                    if (activity != null) {
+                        activity.setResult(Activity.RESULT_OK);
+                        activity.finish();
+                    }
+                });
+            });
         }
 
         private Intent getIntentForUnlockMethod(int quality) {
@@ -1235,12 +1314,15 @@ public class ChooseLockGeneric extends SettingsActivity {
 
             ScreenLockType lock = ScreenLockType.fromKey(unlockMethod);
             if (lock != null) {
+                mGenerate = lock.isGenerated();
                 switch (lock) {
                     case NONE:
                     case SWIPE:
                     case PATTERN:
                     case PIN:
                     case PASSWORD:
+                    case GENERATED_PASSPHRASE:
+                    case GENERATED_PIN:
                     case MANAGED:
                         updateUnlockMethodAndFinish(
                                 lock.defaultQuality,
@@ -1363,36 +1445,37 @@ public class ChooseLockGeneric extends SettingsActivity {
             public Dialog onCreateDialog(Bundle savedInstanceState) {
                 final Bundle args = getArguments();
 
-                View view = LayoutInflater.from(requireContext())
-                        .inflate(R.layout.dialog_remove_screen_lock, null);
-
-                TextView titleView = view.findViewById(R.id.dialog_title);
-                TextView messageView = view.findViewById(R.id.dialog_message);
-
-                titleView.setText(args.getInt(ARG_TITLE_RES));
-                messageView.setText(args.getInt(ARG_MESSAGE_RES));
-
-                view.findViewById(R.id.remove_button).setOnClickListener(v -> {
-                    ((ChooseLockGenericFragment) getParentFragment())
-                            .addOnboardingAction(
-                                    OnboardingAction
-                                            .ACTION_REMOVE_LOCK_DIALOG_OK_VALUE);
-                    String unlockMethod = args.getString(ARG_UNLOCK_METHOD_TO_SET);
-                    ((ChooseLockGenericFragment) getParentFragment())
-                            .setUnlockMethod(unlockMethod);
-                    dismiss();
-                });
-
-                view.findViewById(R.id.cancel_button).setOnClickListener(v -> {
-                    ((ChooseLockGenericFragment) getParentFragment())
-                            .addOnboardingAction(
-                                    OnboardingAction
-                                            .ACTION_REMOVE_LOCK_DIALOG_CANCEL_VALUE);
-                    dismiss();
-                });
-
+                // One sentence, in plain words, on what having no lock means. The stock
+                // message, which differs with the lock and the biometrics, is not shown. Its
+                // resource only tells here whether a lock is being removed.
+                final boolean removesLock = args.getInt(ARG_MESSAGE_RES) != 0;
+                // The filled button keeps a lock. Having none is the plain one under it.
+                final View buttons = StackedDialogButtons.create(getActivity(),
+                        removesLock ? R.string.cancel
+                                : R.string.tally_lock_none_keep,
+                        () -> {
+                            ((ChooseLockGenericFragment) getParentFragment())
+                                    .addOnboardingAction(
+                                            OnboardingAction
+                                                    .ACTION_REMOVE_LOCK_DIALOG_CANCEL_VALUE);
+                            dismiss();
+                        },
+                        removesLock ? R.string.unlock_disable_frp_warning_ok
+                                : R.string.tally_lock_none_confirm,
+                        () -> {
+                            ((ChooseLockGenericFragment) getParentFragment())
+                                    .addOnboardingAction(
+                                            OnboardingAction
+                                                    .ACTION_REMOVE_LOCK_DIALOG_OK_VALUE);
+                            dismiss();
+                            String unlockMethod = args.getString(ARG_UNLOCK_METHOD_TO_SET);
+                            ((ChooseLockGenericFragment) getParentFragment())
+                                    .setUnlockMethod(unlockMethod);
+                        });
                 return new AlertDialog.Builder(getActivity())
-                        .setView(view)
+                        .setTitle(args.getInt(ARG_TITLE_RES))
+                        .setMessage(R.string.tally_lock_none_warning)
+                        .setView(buttons)
                         .create();
             }
 

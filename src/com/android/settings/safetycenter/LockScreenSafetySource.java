@@ -90,6 +90,10 @@ public final class LockScreenSafetySource {
         } else {
             severityLevel = SafetySourceData.SEVERITY_LEVEL_RECOMMENDATION;
         }
+        // A weaker lock is a recommendation. A password of unknown strength makes no claim.
+        final TallyLockScreenSafety tally = TallyLockScreenSafety.of(context,
+                screenLockPreferenceDetailsUtils, lockScreenUnrestrictedByAdmin,
+                isLockPatternSecure);
 
         final SafetySourceStatus status =
                 new SafetySourceStatus.Builder(
@@ -97,7 +101,7 @@ public final class LockScreenSafetySource {
                                 lockScreenUnrestrictedByAdmin
                                         ? getScreenLockSummary(screenLockPreferenceDetailsUtils)
                                         : context.getString(R.string.disabled_by_policy_title),
-                                severityLevel)
+                                tally.severityLevel(severityLevel))
                         .setPendingIntent(lockScreenUnrestrictedByAdmin ? pendingIntent : null)
                         .setEnabled(lockScreenUnrestrictedByAdmin)
                         .build();
@@ -114,6 +118,7 @@ public final class LockScreenSafetySource {
                             REQUEST_CODE_SCREEN_LOCK_ISSUE);
             safetySourceDataBuilder.addIssue(createNoScreenLockIssue(context, issuePendingIntent));
         }
+        tally.addIssue(context, safetySourceDataBuilder, pendingIntent);
         final SafetySourceData safetySourceData = safetySourceDataBuilder.build();
 
         SafetyCenterManagerWrapper.get()
