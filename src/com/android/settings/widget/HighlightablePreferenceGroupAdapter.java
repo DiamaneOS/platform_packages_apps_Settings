@@ -75,6 +75,8 @@ public class HighlightablePreferenceGroupAdapter extends SettingsPreferenceGroup
     private final @Nullable String mHighlightKey;
     private boolean mHighlightRequested;
     private int mHighlightPosition = RecyclerView.NO_POSITION;
+    // Tally: the own backgrounds of highlighted drawable-state rows, to put back afterwards.
+    private final TallyRowBackgrounds mOwnBackgrounds = new TallyRowBackgrounds();
 
     /**
      * Tries to override initial expanded child count.
@@ -323,6 +325,7 @@ public class HighlightablePreferenceGroupAdapter extends SettingsPreferenceGroup
         if (oldAnimatorTag instanceof ValueAnimator) {
             ((ValueAnimator) oldAnimatorTag).cancel();
         }
+        mOwnBackgrounds.rememberOwnBackground(v);
 
         v.setTag(R.id.active_background_animator, null);
         v.setTag(R.id.preference_highlighted, true);
@@ -405,7 +408,7 @@ public class HighlightablePreferenceGroupAdapter extends SettingsPreferenceGroup
                     v.setBackgroundResource(backgroundTo);
                     requestRemoveHighlightDelayed(holder, position);
                 } else {
-                    v.setBackgroundResource(backgroundFrom);
+                    mOwnBackgrounds.setNormalBackground(v, backgroundFrom);
                     mHighlightVisible = false;
                     holder.setIsRecyclable(true);
                 }
@@ -432,7 +435,7 @@ public class HighlightablePreferenceGroupAdapter extends SettingsPreferenceGroup
         Drawable backgroundToDrawable = ContextCompat.getDrawable(context, backgroundTo);
 
         if (!animate || backgroundFromDrawable == null || backgroundToDrawable == null) {
-            v.setBackgroundResource(backgroundTo);
+            mOwnBackgrounds.setNormalBackground(v, backgroundTo);
             v.setTag(R.id.preference_highlighted, false);
             holder.setIsRecyclable(true);
             Log.d(TAG, "RemoveHighlight: No animation requested - setting normal background");
@@ -462,6 +465,10 @@ public class HighlightablePreferenceGroupAdapter extends SettingsPreferenceGroup
 
         colorAnimation.addListener(
                 new AnimatorListenerAdapter() {
+                    // Tally: cancel() reports a cancel and then an end. The row's own background
+                    // goes back once, so the end does not replace it with stock's.
+                    private boolean mRestored;
+
                     @Override
                     public void onAnimationStart(Animator animation) {
                         super.onAnimationStart(animation);
@@ -471,20 +478,21 @@ public class HighlightablePreferenceGroupAdapter extends SettingsPreferenceGroup
                     @Override
                     public void onAnimationEnd(@NonNull Animator animation) {
                         super.onAnimationEnd(animation);
-                        v.setBackgroundResource(backgroundTo);
-
-                        v.setTag(R.id.preference_highlighted, false);
-                        holder.setIsRecyclable(true);
-
-                        if (v.getTag(R.id.active_background_animator) == colorAnimation) {
-                            v.setTag(R.id.active_background_animator, null);
-                        }
+                        restore();
                     }
 
                     @Override
                     public void onAnimationCancel(@NonNull Animator animation) {
                         super.onAnimationCancel(animation);
-                        v.setBackgroundResource(backgroundTo);
+                        restore();
+                    }
+
+                    private void restore() {
+                        if (mRestored) {
+                            return;
+                        }
+                        mRestored = true;
+                        mOwnBackgrounds.setNormalBackground(v, backgroundTo);
                         v.setTag(R.id.preference_highlighted, false);
                         holder.setIsRecyclable(true);
 
