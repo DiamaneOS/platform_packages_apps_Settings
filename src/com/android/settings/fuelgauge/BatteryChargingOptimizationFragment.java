@@ -22,6 +22,10 @@ public class BatteryChargingOptimizationFragment extends BoolSettingFragment {
             // BatteryService observes the global setting and applies it through IMotoHealth.
             return false;
         }
+        if (BatteryChargeLimit.isHealthHalLimit(requireContext())) {
+            // BatteryService passes the setting to the health HAL.
+            return false;
+        }
         int policy = newValue ?
                 IGoogleBattery.BatteryChargingPolicy.LONGLIFE :
                 IGoogleBattery.BatteryChargingPolicy.DEFAULT;

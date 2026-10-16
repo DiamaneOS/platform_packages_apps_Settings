@@ -31,7 +31,7 @@ public class BatteryChargingOptimizationPrefController extends BoolSettingFragme
     }
 
     static int getAvailabilityStatus(Context ctx) {
-        if (!BatteryChargeLimit.isSupported()) {
+        if (!BatteryChargeLimit.isSupported(ctx)) {
             return UNSUPPORTED_ON_DEVICE;
         }
         return ExtSettingControllerHelper.getGlobalSettingAvailability(ctx);
