@@ -33,4 +33,6 @@
     <string name="tally_add_sim_esim_support_off">"« eSIM support » est désactivé. Pour ajouter une eSIM, activez-le dans <xliff:g id="network_and_internet">%1$s</xliff:g>."</string>
     <string name="tally_power_volume_down_screenshot_title">"Capture d'écran avec Marche/Arrêt et Volume -"</string>
     <string name="tally_hw_video_decoding_never_title">"Jamais"</string>
+    <string name="tally_pocket_check_title">"Détection de poche"</string>
+    <string name="tally_pocket_check_summary">"Ignore les appuis lorsque le téléphone est dans une poche ou un sac. Consomme plus de batterie lorsque l\'écran est éteint."</string>
 </resources>
