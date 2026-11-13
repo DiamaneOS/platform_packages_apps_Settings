@@ -50,6 +50,9 @@ public class AiCategoryPreferenceController extends NotificationPreferenceContro
 
     @Override
     public boolean isAvailable() {
+        if (mAppRow == null) {
+            return false;
+        }
         return super.isAvailable()
                 && (isAdjustmentAvailable(KEY_TYPE) || isAdjustmentAvailable(KEY_SUMMARIZATION));
     }
