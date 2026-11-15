@@ -255,6 +255,7 @@ private fun AppInfoSettings(packageInfoPresenter: PackageInfoPresenter) {
             com.android.settings.applications.AppWebViewDynCodeLoadingPreference(app)
             com.android.settings.applications.AppMemoryDynCodeLoadingPreference(app)
             com.android.settings.applications.AppStorageDynCodeLoadingPreference(app)
+            com.android.settings.applications.AppHardwareVideoDecodingPreference(app)
         }
 
         AppInstallerInfoCategory(app, isRegisteredAppStore)
