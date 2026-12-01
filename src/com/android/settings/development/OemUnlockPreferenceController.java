@@ -201,7 +201,8 @@ public class OemUnlockPreferenceController extends DeveloperOptionsPreferenceCon
         boolean isAllowedOemUnlock = Flags.developmentOemUnlockAnrFix()
                 ? mIsOemUnlockAllowedByUserAndCarrier : isOemUnlockAllowedByUserAndCarrier();
 
-        if (isBootloaderUnlocked()) {
+        // DiamaneOS: the bootloader-unlocked summary only while the switch is on.
+        if (isBootloaderUnlocked() && isOemUnlockedAllowed()) {
             oemUnlockSummary = R.string.oem_unlock_enable_disabled_summary_bootloader_unlocked;
         } else if (isSimLocked) {
             oemUnlockSummary = R.string.oem_unlock_enable_disabled_summary_sim_locked_device;
@@ -244,7 +245,8 @@ public class OemUnlockPreferenceController extends DeveloperOptionsPreferenceCon
     private boolean enableOemUnlockPreference() {
         boolean isOemUnlockAllowed = Flags.developmentOemUnlockAnrFix()
                 ? mIsOemUnlockAllowedByUserAndCarrier : isOemUnlockAllowedByUserAndCarrier();
-        return !isBootloaderUnlocked() && isOemUnlockAllowed;
+        // DiamaneOS: with the bootloader unlocked, the switch can be turned on but not off.
+        return isOemUnlockAllowed && (!isBootloaderUnlocked() || !isOemUnlockedAllowed());
     }
 
 

@@ -49,6 +49,7 @@ import android.platform.test.flag.junit.SetFlagsRule;
 import androidx.fragment.app.FragmentManager;
 import androidx.preference.PreferenceScreen;
 
+import com.android.settings.R;
 import com.android.settings.flags.Flags;
 import com.android.settingslib.RestrictedSwitchPreference;
 
@@ -71,6 +72,8 @@ public class OemUnlockPreferenceControllerTest {
     private static final String OEM_UNLOCK_SUPPORTED_KEY = "ro.oem_unlock_supported";
     private static final String UNSUPPORTED = "-9999";
     private static final String SUPPORTED = "1";
+    private static final String SUMMARY_BOOTLOADER_UNLOCKED = "bootloader unlocked";
+    private static final String SUMMARY_DEFAULT = "default";
 
     @Mock
     private Context mContext;
@@ -179,7 +182,7 @@ public class OemUnlockPreferenceControllerTest {
     }
 
     @Test
-    public void updateState_preferenceShouldBeUncheckedAndShouldBeDisabled() {
+    public void updateState_bootloaderUnlockedAndUnchecked_shouldBeEnabled() {
         mController = spy(mController);
         doReturn(false).when(mController).isOemUnlockedAllowed();
         doReturn(true).when(mController).isOemUnlockAllowedByUserAndCarrier();
@@ -188,7 +191,49 @@ public class OemUnlockPreferenceControllerTest {
         mController.updateState(mPreference);
 
         verify(mPreference).setChecked(false);
+        verify(mPreference).setEnabled(true);
+    }
+
+    @Test
+    public void updateState_bootloaderUnlockedUncheckedAndNotAllowed_shouldBeDisabled() {
+        mController = spy(mController);
+        doReturn(false).when(mController).isOemUnlockedAllowed();
+        doReturn(false).when(mController).isOemUnlockAllowedByUserAndCarrier();
+        doReturn(true).when(mController).isBootloaderUnlocked();
+
+        mController.updateState(mPreference);
+
+        verify(mPreference).setChecked(false);
         verify(mPreference).setEnabled(false);
+    }
+
+    @Test
+    public void updateState_bootloaderUnlockedAndChecked_shouldShowBootloaderUnlockedSummary() {
+        mController = spy(mController);
+        when(mResources.getString(
+                R.string.oem_unlock_enable_disabled_summary_bootloader_unlocked))
+                .thenReturn(SUMMARY_BOOTLOADER_UNLOCKED);
+        doReturn(true).when(mController).isOemUnlockedAllowed();
+        doReturn(true).when(mController).isOemUnlockAllowedByUserAndCarrier();
+        doReturn(true).when(mController).isBootloaderUnlocked();
+
+        mController.updateState(mPreference);
+
+        verify(mPreference).setSummary(SUMMARY_BOOTLOADER_UNLOCKED);
+    }
+
+    @Test
+    public void updateState_bootloaderUnlockedAndUnchecked_shouldShowDefaultSummary() {
+        mController = spy(mController);
+        when(mResources.getString(com.android.settingslib.R.string.oem_unlock_enable_summary))
+                .thenReturn(SUMMARY_DEFAULT);
+        doReturn(false).when(mController).isOemUnlockedAllowed();
+        doReturn(true).when(mController).isOemUnlockAllowedByUserAndCarrier();
+        doReturn(true).when(mController).isBootloaderUnlocked();
+
+        mController.updateState(mPreference);
+
+        verify(mPreference).setSummary(SUMMARY_DEFAULT);
     }
 
     @Test
