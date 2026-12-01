@@ -156,8 +156,9 @@ public class LockScreenNotificationShowSensitiveController
     @Override
     public void updateState(@Nullable Preference preference) {
         if (preference == null) return;
+        // The toggle shows isChecked(). Showing the page writes nothing: without a screen lock it reads as on,
+        // and writing that would show private content once a lock is set.
         super.updateState(preference);
-        setChecked(showSensitiveContentWhenLocked());
         preference.setVisible(isAvailable());
     }
 
