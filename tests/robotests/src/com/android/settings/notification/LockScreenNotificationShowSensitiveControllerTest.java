@@ -274,6 +274,23 @@ public class LockScreenNotificationShowSensitiveControllerTest {
     }
 
     @Test
+    public void updateState_noSecureLockscreen_keepsTheSetting() {
+        // Given: no screen lock, and private content hidden
+        when(mLockPatternUtils.isSecure(anyInt())).thenReturn(false);
+        Settings.Secure.putIntForUser(mContext.getContentResolver(),
+                LOCK_SCREEN_ALLOW_PRIVATE_NOTIFICATIONS,
+                0, 0);
+
+        // When: the page shows the toggle
+        mController.updateState(mPreference);
+
+        // Then: it reads as on, and the setting stays hidden for when a lock is set
+        assertThat(mPreference.isChecked()).isTrue();
+        assertThat(Settings.Secure.getIntForUser(mContext.getContentResolver(),
+                LOCK_SCREEN_ALLOW_PRIVATE_NOTIFICATIONS, -1, 0)).isEqualTo(0);
+    }
+
+    @Test
     public void isChecked() {
         // Given: screen is secure
         when(mLockPatternUtils.isSecure(anyInt())).thenReturn(true);
