@@ -19,7 +19,9 @@ package com.android.settings.nfc;
 import android.app.settings.SettingsEnums;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.drawable.Drawable;
+import android.nfc.NfcAdapter;
 import android.os.UserHandle;
 import android.os.UserManager;
 import android.text.Layout;
@@ -71,6 +73,7 @@ public class DefaultPaymentSettings extends DefaultAppPickerFragment {
     @Override
     @SuppressWarnings("NullAway")
     protected String getDefaultKey() {
+        if (mPaymentBackend == null) return null;
         PaymentAppInfo defaultAppInfo = mPaymentBackend.getDefaultApp();
         if (defaultAppInfo == null) return null;
         return defaultAppInfo.getKey();
@@ -78,6 +81,7 @@ public class DefaultPaymentSettings extends DefaultAppPickerFragment {
 
     @Override
     protected boolean setDefaultKey(String key) {
+        if (mPaymentBackend == null || mAppInfos == null) return true;
         PaymentAppInfo appInfo = mAppInfos.get(key);
         if (appInfo == null) return true;
         mPaymentBackend.setDefaultPaymentApp(
@@ -88,10 +92,28 @@ public class DefaultPaymentSettings extends DefaultAppPickerFragment {
     @Override
     public void onAttach(Context context) {
         super.onAttach(context);
-        mPaymentBackend = new PaymentBackend(getActivity());
-        mAppInfos = mPaymentBackend.getPaymentAppInfos()
-                .stream()
-                .collect(Collectors.toMap(PaymentAppInfo::getKey, Function.identity()));
+        PackageManager pm = context.getPackageManager();
+        UserManager um = context.getSystemService(UserManager.class);
+        if (pm == null || um == null
+                || !pm.hasSystemFeature(PackageManager.FEATURE_NFC)
+                || !pm.hasSystemFeature(PackageManager.FEATURE_NFC_HOST_CARD_EMULATION)
+                || NfcAdapter.getDefaultAdapter(context) == null
+                || um.isGuestUser()
+                || um.hasUserRestriction(UserManager.DISALLOW_NEAR_FIELD_COMMUNICATION_RADIO)) {
+            mAppInfos = Collections.emptyMap();
+            finish();
+            return;
+        }
+        try {
+            mPaymentBackend = new PaymentBackend(getActivity());
+            mAppInfos = mPaymentBackend.getPaymentAppInfos()
+                    .stream()
+                    .collect(Collectors.toMap(PaymentAppInfo::getKey, Function.identity()));
+        } catch (NullPointerException | UnsupportedOperationException e) {
+            mPaymentBackend = null;
+            mAppInfos = Collections.emptyMap();
+            finish();
+        }
     }
 
     @Override
@@ -105,13 +127,17 @@ public class DefaultPaymentSettings extends DefaultAppPickerFragment {
     @Override
     public void onResume() {
         super.onResume();
-        mPaymentBackend.onResume();
+        if (mPaymentBackend != null) {
+            mPaymentBackend.onResume();
+        }
     }
 
     @Override
     public void onPause() {
         super.onPause();
-        mPaymentBackend.onPause();
+        if (mPaymentBackend != null) {
+            mPaymentBackend.onPause();
+        }
     }
 
     /**
@@ -148,6 +174,9 @@ public class DefaultPaymentSettings extends DefaultAppPickerFragment {
     @Override
     protected List<? extends CandidateInfo> getCandidates() {
         final List<NfcPaymentCandidateInfo> candidates = new ArrayList<>();
+        if (mAppInfos == null) {
+            return candidates;
+        }
         for (PaymentAppInfo appInfo: mAppInfos.values()) {
             UserManager um = getContext().createContextAsUser(
                     appInfo.userHandle, /*flags=*/0).getSystemService(UserManager.class);
