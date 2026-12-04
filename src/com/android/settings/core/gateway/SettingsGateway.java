@@ -173,6 +173,7 @@ import com.android.settings.network.telephony.MobileNetworkSettings;
 import com.android.settings.network.telephony.NetworkSelectSettings;
 import com.android.settings.network.telephony.cellularsecurity.SecurityInformationFragment;
 import com.android.settings.network.telephony.cellularsecurity.SecurityTimelineFragment;
+import com.android.settings.nfc.DefaultPaymentSettings;
 import com.android.settings.network.telephony.satellite.SatelliteSetting;
 import com.android.settings.network.tether.TetherSettings;
 import com.android.settings.notification.BubbleNotificationSettings;
@@ -460,6 +461,7 @@ public class SettingsGateway {
         AppLocaleDetails.class.getName(),
         TurnScreenOnDetails.class.getName(),
         NfcAndPaymentFragment.class.getName(),
+        DefaultPaymentSettings.class.getName(),
         ColorAndMotionFragment.class.getName(),
         ColorContrastFragment.class.getName(),
         LongBackgroundTasksDetails.class.getName(),
