@@ -327,8 +327,11 @@ public class SettingsActivity extends SettingsBaseActivity
             if (SettingsThemeHelper.isExpressiveTheme(this)) {
                 final int paddingHorizontal = getResources().getDimensionPixelSize(
                         com.android.settingslib.widget.theme
-                                .R.dimen.settingslib_expressive_space_small1);
+                                .R.dimen.settingslib_tally_card_margin);
                 mMainSwitch.setPadding(paddingHorizontal, 0, paddingHorizontal, 0);
+                mMainSwitch.setBackgroundColor(getColor(
+                        com.android.settingslib.widget.theme
+                                .R.color.settingslib_tally_background));
             }
         }
 
