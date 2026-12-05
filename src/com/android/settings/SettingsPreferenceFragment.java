@@ -193,9 +193,10 @@ public abstract class SettingsPreferenceFragment extends InstrumentedPreferenceF
             mSwitchBar = null;
             return;
         }
+        final View gapTarget = switchBarGapTarget();
         // The bar's own gap, kept on the bar: another fragment of this activity may have moved it.
-        if (!(mSwitchBar.getTag(R.id.switch_bar) instanceof Integer)) {
-            mSwitchBar.setTag(R.id.switch_bar, mSwitchBar.getPaddingBottom());
+        if (!(gapTarget.getTag(R.id.switch_bar) instanceof Integer)) {
+            gapTarget.setTag(R.id.switch_bar, gapTarget.getPaddingBottom());
         }
         mListPaddingTop = list.getPaddingTop();
         mListClipToPadding = list.getClipToPadding();
@@ -207,12 +208,25 @@ public abstract class SettingsPreferenceFragment extends InstrumentedPreferenceF
     public void onDestroyView() {
         if (mSwitchBar != null) {
             mSwitchBar.getViewTreeObserver().removeOnGlobalLayoutListener(mSwitchBarGapListener);
-            final int gap = (Integer) mSwitchBar.getTag(R.id.switch_bar);
-            mSwitchBar.setPaddingRelative(mSwitchBar.getPaddingStart(), mSwitchBar.getPaddingTop(),
-                    mSwitchBar.getPaddingEnd(), gap);
+            final View gapTarget = switchBarGapTarget();
+            final Object tag = gapTarget.getTag(R.id.switch_bar);
+            if (tag instanceof Integer) {
+                gapTarget.setPaddingRelative(gapTarget.getPaddingStart(), gapTarget.getPaddingTop(),
+                        gapTarget.getPaddingEnd(), (Integer) tag);
+            }
             mSwitchBar = null;
         }
         super.onDestroyView();
+    }
+
+    private View switchBarGapTarget() {
+        if (mSwitchBar instanceof ViewGroup) {
+            final ViewGroup group = (ViewGroup) mSwitchBar;
+            if (group.getChildCount() > 0 && mSwitchBar.getPaddingBottom() == 0) {
+                return group.getChildAt(0);
+            }
+        }
+        return mSwitchBar;
     }
 
     private void updateSwitchBarGap() {
@@ -220,13 +234,18 @@ public abstract class SettingsPreferenceFragment extends InstrumentedPreferenceF
         if (mSwitchBar == null || list == null) {
             return;
         }
-        final int gap = (Integer) mSwitchBar.getTag(R.id.switch_bar);
+        final View gapTarget = switchBarGapTarget();
+        final Object tag = gapTarget.getTag(R.id.switch_bar);
+        if (!(tag instanceof Integer)) {
+            return;
+        }
+        final int gap = (Integer) tag;
         final boolean shown = mSwitchBar.getVisibility() == View.VISIBLE;
         final int barBottom = shown ? 0 : gap;
         final int listTop = mListPaddingTop + (shown ? gap : 0);
-        if (mSwitchBar.getPaddingBottom() != barBottom) {
-            mSwitchBar.setPaddingRelative(mSwitchBar.getPaddingStart(), mSwitchBar.getPaddingTop(),
-                    mSwitchBar.getPaddingEnd(), barBottom);
+        if (gapTarget.getPaddingBottom() != barBottom) {
+            gapTarget.setPaddingRelative(gapTarget.getPaddingStart(), gapTarget.getPaddingTop(),
+                    gapTarget.getPaddingEnd(), barBottom);
         }
         if (list.getPaddingTop() != listTop) {
             list.setPaddingRelative(list.getPaddingStart(), listTop, list.getPaddingEnd(),
