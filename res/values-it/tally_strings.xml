@@ -20,6 +20,7 @@
     <string name="tally_hw_video_decoding_protected_unavailable_title">"Solo video protetti"</string>
     <string name="tally_hw_video_decoding_protected_summary">"Solo i video che un'app riproduce con protezione dalla copia, come i film dei servizi di streaming, usano il decoder hardware. Tutti gli altri video restano nel decoder software isolato."</string>
     <string name="tally_hw_video_decoding_all_title">"Tutti i video"</string>
+    <string name="tally_hw_video_decoding_selected_title">"App selezionate"</string>
     <string name="tally_hw_video_decoding_all_summary">"Ogni app decodifica i video con il decoder hardware, risparmiando batteria e riproducendo i video ad alta risoluzione in modo più fluido."</string>
     <string name="tally_hw_video_decoding_never_default_title">"Mai (predefinito)"</string>
     <string name="tally_hw_video_decoding_never_summary">"Nessun video usa il decoder hardware e i video protetti dalla copia ricevono una protezione più debole, quindi alcuni servizi di streaming li riproducono con qualità inferiore o non li riproducono affatto."</string>
