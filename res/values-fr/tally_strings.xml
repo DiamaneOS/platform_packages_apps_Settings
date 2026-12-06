@@ -20,6 +20,7 @@
     <string name="tally_hw_video_decoding_protected_unavailable_title">"Vidéos protégées uniquement"</string>
     <string name="tally_hw_video_decoding_protected_summary">"Seules les vidéos qu'une appli lit avec une protection contre la copie, comme les films des services de streaming, utilisent le décodeur matériel. Toutes les autres vidéos restent dans le décodeur logiciel isolé."</string>
     <string name="tally_hw_video_decoding_all_title">"Toutes les vidéos"</string>
+    <string name="tally_hw_video_decoding_selected_title">"Applis sélectionnées"</string>
     <string name="tally_hw_video_decoding_all_summary">"Toutes les applis décodent les vidéos avec le décodeur matériel, ce qui économise la batterie et rend la lecture des vidéos haute résolution plus fluide."</string>
     <string name="tally_hw_video_decoding_never_default_title">"Jamais (par défaut)"</string>
     <string name="tally_hw_video_decoding_never_summary">"Aucune vidéo n'utilise le décodeur matériel, et les vidéos protégées contre la copie bénéficient d'une protection plus faible. Certains services de streaming les lisent donc en qualité inférieure, voire pas du tout."</string>

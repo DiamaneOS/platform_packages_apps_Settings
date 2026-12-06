@@ -20,6 +20,7 @@
     <string name="tally_hw_video_decoding_protected_unavailable_title">"Solo vídeo protegido"</string>
     <string name="tally_hw_video_decoding_protected_summary">"Solo el vídeo que una aplicación reproduce con protección anticopia, como las películas de servicios de streaming, usa el decodificador por hardware. El resto del vídeo se queda en el decodificador de software aislado."</string>
     <string name="tally_hw_video_decoding_all_title">"Todo el vídeo"</string>
+    <string name="tally_hw_video_decoding_selected_title">"Aplicaciones seleccionadas"</string>
     <string name="tally_hw_video_decoding_all_summary">"Todas las aplicaciones decodifican el vídeo con el decodificador por hardware, lo que ahorra batería y reproduce con más fluidez el vídeo de alta resolución."</string>
     <string name="tally_hw_video_decoding_never_default_title">"Nunca (predeterminado)"</string>
     <string name="tally_hw_video_decoding_never_summary">"Ningún vídeo usa el decodificador por hardware y el vídeo con protección anticopia recibe una protección más débil, por lo que algunos servicios de streaming lo reproducen con menos calidad o no lo reproducen."</string>

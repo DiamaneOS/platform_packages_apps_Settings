@@ -20,6 +20,7 @@
     <string name="tally_hw_video_decoding_protected_unavailable_title">"Nur geschützte Videos"</string>
     <string name="tally_hw_video_decoding_protected_summary">"Nur Videos, die eine App mit Kopierschutz abspielt, etwa Filme von Streamingdiensten, nutzen den Hardware-Decoder. Alle anderen Videos bleiben im Software-Decoder in der Sandbox."</string>
     <string name="tally_hw_video_decoding_all_title">"Alle Videos"</string>
+    <string name="tally_hw_video_decoding_selected_title">"Ausgewählte Apps"</string>
     <string name="tally_hw_video_decoding_all_summary">"Jede App decodiert Videos mit dem Hardware-Decoder. Das spart Akku und spielt hochauflösende Videos flüssiger ab."</string>
     <string name="tally_hw_video_decoding_never_default_title">"Nie (Standard)"</string>
     <string name="tally_hw_video_decoding_never_summary">"Kein Video nutzt den Hardware-Decoder, und kopiergeschützte Videos erhalten schwächeren Schutz. Daher spielen manche Streamingdienste sie in geringerer Qualität oder gar nicht ab."</string>
