@@ -50,7 +50,7 @@ public class HardwareVideoDecodingPrefController extends IntSettingPrefControlle
                 R.string.tally_hw_video_decoding_all_summary,
                 HardwareVideoDecoding.ALL_VIDEO);
         if (HardwareVideoDecoding.offersSelectedApps(mContext)) {
-            entries.add(R.string.zen_mode_apps_priority_apps,
+            entries.add(R.string.tally_hw_video_decoding_selected_title,
                     R.string.tally_hw_video_decoding_selected_summary,
                     HardwareVideoDecoding.SELECTED_APPS);
         }
