@@ -80,12 +80,16 @@ public class HardwareVideoDecodingPrefController extends IntSettingPrefControlle
     protected boolean setValue(int val) {
         boolean stored = super.setValue(val);
         // The choice is a system property, which has no observer: rebuild the page once the
-        // tap is handled, so the restart note follows the choice.
+        // tap is handled, so the restart note follows the choice. A choice that differs from the
+        // running boot also offers a restart. Going back to the running boot needs none.
         RadioButtonPickerFragment2 page = fragment;
         if (stored && page != null) {
             mContext.getMainThreadHandler().post(() -> {
                 if (page.isAdded()) {
                     page.updateCandidates();
+                    if (page.isResumed() && HardwareVideoDecoding.isRestartPending(mContext)) {
+                        HardwareVideoDecodingRestartDialog.show(page);
+                    }
                 }
             });
         }
