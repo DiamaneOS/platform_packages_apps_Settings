@@ -21,6 +21,10 @@
     <string name="tally_hw_video_decoding_protected_summary">"Solo i video che un'app riproduce con protezione dalla copia, come i film dei servizi di streaming, usano il decoder hardware. Tutti gli altri video restano nel decoder software isolato."</string>
     <string name="tally_hw_video_decoding_all_title">"Tutti i video"</string>
     <string name="tally_hw_video_decoding_selected_title">"App selezionate"</string>
+    <string name="tally_hw_video_decoding_selected_summary">"Solo le app che selezioni decodificano i video con il decoder hardware. Tutte le altre app usano il decoder software isolato."</string>
+    <string name="tally_hw_video_decoding_footer_selected_apps">"Un'app selezionata decodifica ogni video che riproduce con il decoder hardware, anche i video nelle pagine web e nei file che altre app le inviano. I video riprodotti tramite il lettore multimediale di sistema e le miniature dei video restano nel decoder software."</string>
+    <string name="tally_hw_video_decoding_app_set_for_all">"Impostato per tutte le app in Exploit protection &gt; Decodifica video hardware. Scegli lì App selezionate per impostarlo per singola app."</string>
+    <string name="tally_hw_video_decoding_app_footer">"Un'app consentita decodifica ogni video che riproduce con il decoder hardware, che è codice chiuso del produttore del chip. Le altre app usano il decoder software isolato. L'app si riavvia quando modifichi questa impostazione."</string>
     <string name="tally_hw_video_decoding_all_summary">"Ogni app decodifica i video con il decoder hardware, risparmiando batteria e riproducendo i video ad alta risoluzione in modo più fluido."</string>
     <string name="tally_hw_video_decoding_never_default_title">"Mai (predefinito)"</string>
     <string name="tally_hw_video_decoding_never_summary">"Nessun video usa il decoder hardware e i video protetti dalla copia ricevono una protezione più debole, quindi alcuni servizi di streaming li riproducono con qualità inferiore o non li riproducono affatto."</string>
