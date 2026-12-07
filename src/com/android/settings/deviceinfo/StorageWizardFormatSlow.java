@@ -77,7 +77,10 @@ public class StorageWizardFormatSlow extends StorageWizardBase {
                     SettingsEnums.ACTION_STORAGE_BENCHMARK_FAST_CONTINUE);
         }
 
-        // DiamaneOS: conversion retains the adopted key and record until the user explicitly chooses Forget.
+        final String forgetUuid = getIntent().getStringExtra(EXTRA_FORMAT_FORGET_UUID);
+        if (!TextUtils.isEmpty(forgetUuid)) {
+            mStorage.forgetVolume(forgetUuid);
+        }
 
         final boolean offerMigrate;
         if (mFormatPrivate) {
