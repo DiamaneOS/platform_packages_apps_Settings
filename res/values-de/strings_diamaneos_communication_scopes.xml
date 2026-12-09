@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_communication_scope_title">Kommunikationsbereich</string>
+    <string name="app_communication_scope_summary_off">Uneingeschränkt</string>
+    <string name="app_communication_scope_summary_none">Eingeschränkt (keine Apps erlaubt)</string>
+    <plurals name="app_communication_scope_summary_allowed">
+        <item quantity="one">Eingeschränkt (%d App erlaubt)</item>
+        <item quantity="other">Eingeschränkt (%d Apps erlaubt)</item>
+    </plurals>
+    <string name="app_communication_scope_switch_title">Kommunikation mit anderen Apps einschränken</string>
+    <string name="app_communication_scope_system_disabled">System-Apps werden durch Kommunikationsbereiche nicht eingeschränkt.</string>
+    <string name="app_communication_scope_intro">Verhindert, dass sich diese App und andere benutzerinstallierte Apps in diesem Profil gegenseitig sehen oder miteinander kommunizieren. System-Apps bleiben erreichbar. Beim Aktivieren oder Entfernen einer erlaubten App wird die App geschlossen. Dies verhindert das Auslesen installierter Apps und reduziert lokale IPC, verhindert aber kein allgemeines Geräte-Fingerprinting und isoliert weder Speicher noch Netzwerk oder kooperierende Apps. Für vollständige Isolation nutze ein separates Profil oder ein vertrauliches Profil. Dateiauswahlen über Drittanbieter-Dokumentanbieter erfordern die Freigabe dieses Anbieters.</string>
+    <string name="app_communication_scope_play_note">Google Play Store benötigt Google Play-Dienste zum Anmelden und Herunterladen von Apps. Für verborgene Apps zeigt Play Store „Installieren“ an.</string>
+    <string name="app_communication_scope_shared_uid_warning">Diese App teilt eine Benutzer-ID mit: %1$s. Änderungen hier gelten für alle davon.</string>
+    <string name="app_communication_scope_suggestions_category">Schnellvorschläge</string>
+    <string name="app_communication_scope_suggest_launcher">Aktuellen Launcher erlauben (%1$s)</string>
+    <string name="app_communication_scope_suggest_browser">Aktuellen Browser erlauben (%1$s)</string>
+    <string name="app_communication_scope_suggest_autofill">Aktuellen Autofill-Anbieter erlauben (%1$s)</string>
+    <string name="app_communication_scope_suggest_keyboard">Aktuelle Tastatur erlauben (%1$s)</string>
+    <string name="app_communication_scope_allowed_category">Erlaubte Apps</string>
+    <string name="app_communication_scope_search_hint">Apps suchen</string>
+    <string name="app_communication_scope_clear_search">Suche löschen</string>
+    <string name="app_communication_scope_peer_also_restricted">Ebenfalls eingeschränkt. Tippe unten auf „In beide Richtungen erlauben“.</string>
+    <string name="app_communication_scope_allow_both_ways">In beide Richtungen mit %1$s erlauben</string>
+    <string name="app_communication_scope_limit_reached">Limit der Freigabeliste erreicht (%1$d Apps).</string>
+    <string name="app_communication_scope_no_other_apps">Keine weiteren benutzerinstallierten Apps in diesem Profil.</string>
+</resources>

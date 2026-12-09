@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_communication_scope_title">Ámbito de comunicación</string>
+    <string name="app_communication_scope_summary_off">Sin restricciones</string>
+    <string name="app_communication_scope_summary_none">Restringido (ninguna aplicación permitida)</string>
+    <plurals name="app_communication_scope_summary_allowed">
+        <item quantity="one">Restringido (%d aplicación permitida)</item>
+        <item quantity="other">Restringido (%d aplicaciones permitidas)</item>
+    </plurals>
+    <string name="app_communication_scope_switch_title">Restringir la comunicación con otras aplicaciones</string>
+    <string name="app_communication_scope_system_disabled">Las aplicaciones del sistema no están restringidas por los ámbitos de comunicación.</string>
+    <string name="app_communication_scope_intro">Impide que esta aplicación y otras aplicaciones instaladas por el usuario en este perfil se vean o se comuniquen entre sí. Las aplicaciones del sistema siguen siendo accesibles. Activar esta opción o quitar una aplicación permitida cierra la aplicación. Esto evita la enumeración de aplicaciones instaladas y reduce el IPC local, pero no impide el fingerprinting general del dispositivo ni aísla el almacenamiento, la red ni las aplicaciones que colaboran entre sí. Para un aislamiento completo, usa un perfil separado o el Espacio privado. Seleccionar archivos desde proveedores de documentos de terceros requiere permitir ese proveedor.</string>
+    <string name="app_communication_scope_play_note">Google Play Store necesita Servicios de Google Play para iniciar sesión y descargar aplicaciones. Play Store mostrará Instalar en las aplicaciones ocultas para él.</string>
+    <string name="app_communication_scope_shared_uid_warning">Esta aplicación comparte un ID de usuario con: %1$s. Los cambios aquí se aplican a todas ellas.</string>
+    <string name="app_communication_scope_suggestions_category">Sugerencias rápidas</string>
+    <string name="app_communication_scope_suggest_launcher">Permitir el lanzador actual (%1$s)</string>
+    <string name="app_communication_scope_suggest_browser">Permitir el navegador actual (%1$s)</string>
+    <string name="app_communication_scope_suggest_autofill">Permitir el proveedor de autocompletado actual (%1$s)</string>
+    <string name="app_communication_scope_suggest_keyboard">Permitir el teclado actual (%1$s)</string>
+    <string name="app_communication_scope_allowed_category">Aplicaciones permitidas</string>
+    <string name="app_communication_scope_search_hint">Buscar aplicaciones</string>
+    <string name="app_communication_scope_clear_search">Borrar búsqueda</string>
+    <string name="app_communication_scope_peer_also_restricted">También restringida. Pulsa Permitir en ambos sentidos abajo.</string>
+    <string name="app_communication_scope_allow_both_ways">Permitir en ambos sentidos con %1$s</string>
+    <string name="app_communication_scope_limit_reached">Límite de la lista de permitidas alcanzado (%1$d aplicaciones).</string>
+    <string name="app_communication_scope_no_other_apps">No hay otras aplicaciones instaladas por el usuario en este perfil.</string>
+</resources>
