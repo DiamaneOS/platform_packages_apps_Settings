@@ -174,6 +174,7 @@ private fun AppInfoSettings(packageInfoPresenter: PackageInfoPresenter) {
             AppPermissionPreference(app)
             AppStorageScopesPreference(app)
             AppContactScopesPreference(app)
+            AppCommunicationScopePreference(app)
             AppStoragePreference(app)
             InstantAppDomainsPreference(app)
             AppDataUsagePreference(app)

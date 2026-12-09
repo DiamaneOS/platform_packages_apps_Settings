@@ -173,6 +173,7 @@ open class SettingsSpaEnvironment(context: Context) : SpaEnvironment(context) {
                     com.android.settings.applications.AswAdapterUseExecSpawning.makeAppListPageProvider(),
                     com.android.settings.applications.AswAdapterClipboardRead.makeAppListPageProvider(),
                     com.android.settings.applications.AswAdapterUseHardwareVideoDecoding.makeAppListPageProvider(),
+                    com.android.settings.spa.app.appinfo.AppCommunicationScopePageProvider,
                     com.android.settings.network.telephony.carriersettingsoverride.CarrierSettingsOverridesProvider,
                 )
             )

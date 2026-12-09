@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_communication_scope_title">Ambito di comunicazione</string>
+    <string name="app_communication_scope_summary_off">Senza restrizioni</string>
+    <string name="app_communication_scope_summary_none">Limitato (nessuna app consentita)</string>
+    <plurals name="app_communication_scope_summary_allowed">
+        <item quantity="one">Limitato (%d app consentita)</item>
+        <item quantity="other">Limitato (%d app consentite)</item>
+    </plurals>
+    <string name="app_communication_scope_switch_title">Limita la comunicazione con altre app</string>
+    <string name="app_communication_scope_system_disabled">Le app di sistema non sono limitate dagli ambiti di comunicazione.</string>
+    <string name="app_communication_scope_intro">Impedisce a questa app e alle altre app installate dall\'utente in questo profilo di vedersi o comunicare tra loro. Le app di sistema restano accessibili. Attivare questa opzione o rimuovere un\'app consentita chiude l\'app. Questo impedisce l\'enumerazione delle app installate e riduce l\'IPC locale, ma non impedisce il fingerprinting generale del dispositivo né isola archiviazione, rete o app colluse. Per un isolamento completo, usa un profilo separato o lo Spazio privato. La selezione da provider di documenti di terze parti richiede di consentire quel provider.</string>
+    <string name="app_communication_scope_play_note">Google Play Store richiede Google Play Services per accedere e scaricare app. Play Store mostrerà Installa per le app nascoste a esso.</string>
+    <string name="app_communication_scope_shared_uid_warning">Questa app condivide un ID utente con: %1$s. Le modifiche qui si applicano a tutte.</string>
+    <string name="app_communication_scope_suggestions_category">Suggerimenti rapidi</string>
+    <string name="app_communication_scope_suggest_launcher">Consenti launcher attuale (%1$s)</string>
+    <string name="app_communication_scope_suggest_browser">Consenti browser attuale (%1$s)</string>
+    <string name="app_communication_scope_suggest_autofill">Consenti servizio di compilazione automatica attuale (%1$s)</string>
+    <string name="app_communication_scope_suggest_keyboard">Consenti tastiera attuale (%1$s)</string>
+    <string name="app_communication_scope_allowed_category">App consentite</string>
+    <string name="app_communication_scope_search_hint">Cerca app</string>
+    <string name="app_communication_scope_clear_search">Cancella ricerca</string>
+    <string name="app_communication_scope_peer_also_restricted">Anche questa app è limitata. Tocca Consenti in entrambe le direzioni qui sotto.</string>
+    <string name="app_communication_scope_allow_both_ways">Consenti in entrambe le direzioni con %1$s</string>
+    <string name="app_communication_scope_limit_reached">Limite della lista consentiti raggiunto (%1$d app).</string>
+    <string name="app_communication_scope_no_other_apps">Nessun\'altra app installata dall\'utente in questo profilo.</string>
+</resources>
