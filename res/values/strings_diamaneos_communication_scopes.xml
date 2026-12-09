@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_communication_scope_title">Communication scope</string>
+    <string name="app_communication_scope_summary_off">Unrestricted</string>
+    <string name="app_communication_scope_summary_none">Restricted (no apps allowed)</string>
+    <plurals name="app_communication_scope_summary_allowed">
+        <item quantity="one">Restricted (%d app allowed)</item>
+        <item quantity="other">Restricted (%d apps allowed)</item>
+    </plurals>
+    <string name="app_communication_scope_switch_title">Restrict communication with other apps</string>
+    <string name="app_communication_scope_system_disabled">System apps are not restricted by Communication Scopes.</string>
+    <string name="app_communication_scope_intro">Hides this app and other user-installed apps in this profile from seeing or communicating with each other. System apps stay accessible. Turning this on or removing an allowed app closes the app. This prevents installed-app enumeration and reduces local IPC, but does not prevent general device fingerprinting or isolate storage, network, or colluding apps. For full isolation, use a separate profile or Private Space. Picks from third-party file or document providers require allowing that provider.</string>
+    <string name="app_communication_scope_play_note">Google Play Store needs Google Play services to sign in and download apps. Play Store will show Install for apps hidden from it.</string>
+    <string name="app_communication_scope_shared_uid_warning">This app shares a user ID with: %1$s. Changes here apply to all of them.</string>
+    <string name="app_communication_scope_suggestions_category">Quick suggestions</string>
+    <string name="app_communication_scope_suggest_launcher">Allow current launcher (%1$s)</string>
+    <string name="app_communication_scope_suggest_browser">Allow current browser (%1$s)</string>
+    <string name="app_communication_scope_suggest_autofill">Allow current autofill provider (%1$s)</string>
+    <string name="app_communication_scope_suggest_keyboard">Allow current keyboard (%1$s)</string>
+    <string name="app_communication_scope_allowed_category">Allowed apps</string>
+    <string name="app_communication_scope_search_hint">Search apps</string>
+    <string name="app_communication_scope_clear_search">Clear search</string>
+    <string name="app_communication_scope_peer_also_restricted">Also restricted. Tap Allow both ways below.</string>
+    <string name="app_communication_scope_allow_both_ways">Allow both ways with %1$s</string>
+    <string name="app_communication_scope_limit_reached">Allowlist limit reached (%1$d apps).</string>
+    <string name="app_communication_scope_no_other_apps">No other user-installed apps in this profile.</string>
+</resources>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_communication_scope_title">Périmètre de communication</string>
+    <string name="app_communication_scope_summary_off">Sans restriction</string>
+    <string name="app_communication_scope_summary_none">Restreint (aucune application autorisée)</string>
+    <plurals name="app_communication_scope_summary_allowed">
+        <item quantity="one">Restreint (%d application autorisée)</item>
+        <item quantity="other">Restreint (%d applications autorisées)</item>
+    </plurals>
+    <string name="app_communication_scope_switch_title">Restreindre la communication avec d\'autres applications</string>
+    <string name="app_communication_scope_system_disabled">Les applications système ne sont pas restreintes par les périmètres de communication.</string>
+    <string name="app_communication_scope_intro">Empêche cette application et les autres applications installées par l\'utilisateur dans ce profil de se voir ou de communiquer entre elles. Les applications système restent accessibles. Activer cette option ou retirer une application autorisée ferme l\'application. Cela empêche l\'énumération des applications installées et réduit l\'IPC local, mais n\'empêche pas la prise d\'empreinte générale de l\'appareil et n\'isole ni le stockage, ni le réseau, ni les applications complices. Pour une isolation complète, utilisez un profil distinct ou l\'Espace privé. La sélection depuis un fournisseur de documents tiers nécessite d\'autoriser ce fournisseur.</string>
+    <string name="app_communication_scope_play_note">Google Play Store a besoin des services Google Play pour se connecter et télécharger des applications. Play Store affichera Installer pour les applications qui lui sont masquées.</string>
+    <string name="app_communication_scope_shared_uid_warning">Cette application partage un identifiant utilisateur avec : %1$s. Les modifications ici s\'appliquent à toutes.</string>
+    <string name="app_communication_scope_suggestions_category">Suggestions rapides</string>
+    <string name="app_communication_scope_suggest_launcher">Autoriser le lanceur actuel (%1$s)</string>
+    <string name="app_communication_scope_suggest_browser">Autoriser le navigateur actuel (%1$s)</string>
+    <string name="app_communication_scope_suggest_autofill">Autoriser le service de saisie automatique actuel (%1$s)</string>
+    <string name="app_communication_scope_suggest_keyboard">Autoriser le clavier actuel (%1$s)</string>
+    <string name="app_communication_scope_allowed_category">Applications autorisées</string>
+    <string name="app_communication_scope_search_hint">Rechercher des applications</string>
+    <string name="app_communication_scope_clear_search">Effacer la recherche</string>
+    <string name="app_communication_scope_peer_also_restricted">Également restreinte. Appuyez sur Autoriser dans les deux sens ci-dessous.</string>
+    <string name="app_communication_scope_allow_both_ways">Autoriser dans les deux sens avec %1$s</string>
+    <string name="app_communication_scope_limit_reached">Limite de la liste d\'autorisation atteinte (%1$d applications).</string>
+    <string name="app_communication_scope_no_other_apps">Aucune autre application installée par l\'utilisateur dans ce profil.</string>
+</resources>
