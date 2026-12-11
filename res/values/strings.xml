@@ -7404,6 +7404,9 @@
     <!-- [CHAR_LIMIT=40] Battery saver: Value for automatic entry option: pct% battery -->
     <string name="battery_saver_turn_on_automatically_pct">at <xliff:g id="percent">%1$s</xliff:g> battery</string>
 
+    <!-- [CHAR_LIMIT=40] Charging optimization: Charge limit slider title -->
+    <string name="charging_optimization_charge_limit_slider_title">Charge limit: <xliff:g id="percent" example="80%">%1$s</xliff:g></string>
+
     <!-- [CHAR_LIMIT=40] Battery percentage: Title -->
     <string name="battery_percentage">Battery percentage</string>
     <!-- [CHAR_LIMIT=NONE] Battery percentage: Description for preference -->
