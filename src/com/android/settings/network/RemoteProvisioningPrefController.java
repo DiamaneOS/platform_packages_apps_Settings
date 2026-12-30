@@ -18,6 +18,7 @@ package com.android.settings.network;
 
 import android.content.Context;
 import android.ext.settings.RemoteKeyProvisioningSettings;
+import android.text.TextUtils;
 
 import androidx.preference.PreferenceScreen;
 
@@ -41,12 +42,34 @@ public class RemoteProvisioningPrefController extends IntSettingPrefController {
 
     @Override
     public void addPrefsAfterList(RadioButtonPickerFragment2 fragment, PreferenceScreen screen) {
-        addFooterPreference(screen, R.string.tally_remote_provisioning_footer);
+        CharSequence footer = getText(R.string.tally_remote_provisioning_footer);
+        if (RemoteKeyProvisioningSettings.needsNames(mContext)) {
+            footer = TextUtils.concat(footer, "\n\n",
+                    getText(R.string.tally_remote_provisioning_footer_names));
+        }
+        addFooterPreference(screen, footer, null, null);
     }
 
     @Override
     protected void getEntries(Entries entries) {
         entries.add(R.string.remote_provisioning_enabled_grapheneos_proxy, RemoteKeyProvisioningSettings.GRAPHENEOS_PROXY);
         entries.add(R.string.remote_provisioning_enabled_google_server, RemoteKeyProvisioningSettings.STANDARD_SERVER);
+        if (RemoteKeyProvisioningSettings.needsNames(mContext)) {
+            entries.add(R.string.remote_provisioning_disabled, RemoteKeyProvisioningSettings.OFF);
+        }
+    }
+
+    @Override
+    protected boolean setValue(int val) {
+        if (!RemoteKeyProvisioningSettings.needsNames(mContext)
+                || getCurrentValue() != RemoteKeyProvisioningSettings.OFF
+                || val == RemoteKeyProvisioningSettings.OFF) {
+            return super.setValue(val);
+        }
+        // Turning it on: the page stays at Off until certificate requests work.
+        if (fragment != null) {
+            RemoteProvisioningSetup.start(fragment, val);
+        }
+        return false;
     }
 }
