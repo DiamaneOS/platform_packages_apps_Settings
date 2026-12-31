@@ -15,18 +15,19 @@
     <string name="tally_refresh_rate_summary">"Jusqu'à <xliff:g id="refresh_rate" example="120">%1$d</xliff:g> Hz"</string>
     <string name="tally_refresh_rate_intro">"L'écran réduit sa fréquence d'actualisation quand rien ne bouge, pour économiser la batterie. Une valeur maximale plus élevée rend le défilement et les animations plus fluides, mais sollicite davantage la batterie."</string>
     <string name="tally_hw_video_decoding_title">"Décodage vidéo matériel"</string>
-    <string name="tally_hw_video_decoding_protected_title">"Vidéos protégées uniquement"</string>
-    <string name="tally_hw_video_decoding_protected_summary">"Seules les vidéos qu'une appli lit avec une protection contre la copie, comme les films des services de streaming, utilisent le décodeur matériel. Toutes les autres vidéos restent dans le décodeur logiciel isolé."</string>
+    <string name="tally_hw_video_decoding_protected_only">"Vidéos protégées uniquement"</string>
+    <string name="tally_hw_video_decoding_and_protected">"<xliff:g id="choice" example="Selected apps">%1$s</xliff:g>, vidéos protégées activées"</string>
+    <string name="tally_protected_video_title">"Vidéos protégées"</string>
+    <string name="tally_protected_video_summary">"Les applis lisent les vidéos protégées contre la copie, comme les films des services de streaming, avec le décodeur matériel et Widevine L1. Certains services ne proposent la HD que dans ce cas."</string>
     <string name="tally_hw_video_decoding_all_title">"Toutes les vidéos"</string>
     <string name="tally_hw_video_decoding_selected_title">"Applis sélectionnées"</string>
-    <string name="tally_hw_video_decoding_selected_summary">"Seules les applis que vous sélectionnez décodent les vidéos avec le décodeur matériel. Les autres applis utilisent le décodeur logiciel isolé."</string>
+    <string name="tally_hw_video_decoding_selected_summary">"Seules les applis que vous sélectionnez décodent les vidéos ordinaires avec le décodeur matériel. Les autres applis utilisent pour cela le décodeur logiciel isolé."</string>
     <string name="tally_hw_video_decoding_footer_selected_apps">"Une appli sélectionnée décode toutes les vidéos qu'elle lit avec le décodeur matériel, y compris les vidéos des pages Web et des fichiers que d'autres applis lui envoient. Les vidéos lues par le lecteur multimédia du système et les miniatures de vidéos restent dans le décodeur logiciel."</string>
     <string name="tally_hw_video_decoding_app_set_for_all">"Défini pour toutes les applis dans Exploit protection &gt; Décodage vidéo matériel. Choisissez-y Applis sélectionnées pour le définir appli par appli."</string>
-    <string name="tally_hw_video_decoding_app_footer">"Une appli autorisée décode toutes les vidéos qu'elle lit avec le décodeur matériel, qui est du code fermé du fabricant de la puce. Les autres applis utilisent le décodeur logiciel isolé. L'appli redémarre quand vous modifiez ce réglage."</string>
+    <string name="tally_hw_video_decoding_app_footer">"Une appli autorisée décode toutes les vidéos qu'elle lit avec le décodeur matériel, qui est du code fermé du fabricant de la puce. Les autres applis utilisent le décodeur logiciel isolé pour les vidéos ordinaires. Les vidéos lues par le lecteur multimédia du système et les miniatures de vidéos restent dans le décodeur logiciel. L'appli redémarre quand vous modifiez ce réglage."</string>
     <string name="tally_hw_video_decoding_all_summary">"Toutes les applis décodent les vidéos avec le décodeur matériel, ce qui économise la batterie et rend la lecture des vidéos haute résolution plus fluide."</string>
     <string name="tally_hw_video_decoding_never_default_title">"Jamais (par défaut)"</string>
-    <string name="tally_hw_video_decoding_never_summary">"Aucune vidéo n'utilise le décodeur matériel, et les vidéos protégées contre la copie bénéficient d'une protection plus faible. Certains services de streaming les lisent donc en qualité inférieure, voire pas du tout."</string>
-    <string name="tally_hw_video_decoding_never_summary_without_protected">"Toutes les applis décodent les vidéos avec le décodeur logiciel isolé."</string>
+    <string name="tally_hw_video_decoding_never_summary">"Toutes les applis décodent les vidéos ordinaires avec le décodeur logiciel isolé."</string>
     <string name="tally_hw_video_decoding_summary_after_restart">"Après redémarrage : <xliff:g id="choice" example="All video">%1$s</xliff:g>"</string>
     <string name="tally_hw_video_decoding_footer">"Le décodeur matériel est du code fermé du fabricant de la puce, avec ses propres pilote et micrologiciel, et une vidéo malveillante qui l'atteint peut les attaquer. Le décodeur logiciel s'exécute dans un bac à sable. Il consomme plus de batterie et peut saccader en haute résolution. Une modification prend effet après le redémarrage du téléphone."</string>
     <string name="tally_hotspot_clients_note">"Un appareil choisit son propre nom, qui peut donc être faux. La plupart des appareils présentent une adresse MAC aléatoire, et certains la changent à chaque connexion."</string>

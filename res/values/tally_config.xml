@@ -9,8 +9,8 @@
          boot and reports ro.vendor.diamaneos.hw_video_decode. -->
     <bool name="config_show_hardware_video_decoding">false</bool>
 
-    <!-- Hardware video decoding: Protected video only is offered. A device overlay turns this
-         off where the device has no hardware decoders for protected video: the choice is then
+    <!-- Hardware video decoding: Protected video is offered. A device overlay turns this off
+         where the device has no hardware decoders for protected video: the switch is then
          shown disabled. -->
     <bool name="config_hardware_video_decoding_protected_video">true</bool>
 

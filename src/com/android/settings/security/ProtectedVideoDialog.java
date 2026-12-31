@@ -16,7 +16,7 @@ import com.android.settings.ext.RadioButtonPickerFragment2;
 
 /**
  * Says what hardware-backed Widevine stores in the phone again and again, and what could go wrong,
- * before Protected video only is turned on.
+ * before protected video is turned on.
  */
 public class ProtectedVideoDialog extends InstrumentedDialogFragment {
 
@@ -49,8 +49,7 @@ public class ProtectedVideoDialog extends InstrumentedDialogFragment {
     }
 
     private void turnOn() {
-        if (HardwareVideoDecoding.SETTING.put(requireContext(),
-                HardwareVideoDecoding.PROTECTED_VIDEO)) {
+        if (HardwareVideoDecoding.setProtectedVideo(requireContext(), true)) {
             HardwareVideoDecodingPrefController.onStored(
                     (RadioButtonPickerFragment2) requireParentFragment());
         }

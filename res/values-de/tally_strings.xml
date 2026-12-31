@@ -15,18 +15,19 @@
     <string name="tally_refresh_rate_summary">"Bis zu <xliff:g id="refresh_rate" example="120">%1$d</xliff:g> Hz"</string>
     <string name="tally_refresh_rate_intro">"Der Bildschirm senkt seine Aktualisierungsrate, wenn sich nichts bewegt, um Akku zu sparen. Ein höherer Maximalwert macht Scrollen und Animationen flüssiger und verbraucht mehr Akku."</string>
     <string name="tally_hw_video_decoding_title">"Hardware-Videodecodierung"</string>
-    <string name="tally_hw_video_decoding_protected_title">"Nur geschützte Videos"</string>
-    <string name="tally_hw_video_decoding_protected_summary">"Nur Videos, die eine App mit Kopierschutz abspielt, etwa Filme von Streamingdiensten, nutzen den Hardware-Decoder. Alle anderen Videos bleiben im Software-Decoder in der Sandbox."</string>
+    <string name="tally_hw_video_decoding_protected_only">"Nur geschützte Videos"</string>
+    <string name="tally_hw_video_decoding_and_protected">"<xliff:g id="choice" example="Selected apps">%1$s</xliff:g>, geschützte Videos an"</string>
+    <string name="tally_protected_video_title">"Geschützte Videos"</string>
+    <string name="tally_protected_video_summary">"Apps spielen kopiergeschützte Videos, etwa Filme von Streamingdiensten, mit dem Hardware-Decoder und Widevine L1 ab. Manche Dienste bieten nur dann HD an."</string>
     <string name="tally_hw_video_decoding_all_title">"Alle Videos"</string>
     <string name="tally_hw_video_decoding_selected_title">"Ausgewählte Apps"</string>
-    <string name="tally_hw_video_decoding_selected_summary">"Nur die Apps, die du auswählst, decodieren Videos mit dem Hardware-Decoder. Alle anderen Apps nutzen den Software-Decoder in der Sandbox."</string>
+    <string name="tally_hw_video_decoding_selected_summary">"Nur die Apps, die du auswählst, decodieren gewöhnliche Videos mit dem Hardware-Decoder. Alle anderen Apps nutzen dafür den Software-Decoder in der Sandbox."</string>
     <string name="tally_hw_video_decoding_footer_selected_apps">"Eine ausgewählte App decodiert jedes Video, das sie abspielt, mit dem Hardware-Decoder, auch Videos auf Webseiten und in Dateien, die andere Apps ihr senden. Videos, die über den Mediaplayer des Systems abgespielt werden, und Videovorschaubilder bleiben im Software-Decoder."</string>
     <string name="tally_hw_video_decoding_app_set_for_all">"Für alle Apps festgelegt unter Exploit protection &gt; Hardware-Videodecodierung. Wähle dort „Ausgewählte Apps“, um es pro App festzulegen."</string>
-    <string name="tally_hw_video_decoding_app_footer">"Eine zugelassene App decodiert jedes Video, das sie abspielt, mit dem Hardware-Decoder, also mit geschlossenem Code des Chipherstellers. Andere Apps nutzen den Software-Decoder in der Sandbox. Die App wird neu gestartet, wenn du das änderst."</string>
+    <string name="tally_hw_video_decoding_app_footer">"Eine zugelassene App decodiert jedes Video, das sie abspielt, mit dem Hardware-Decoder, also mit geschlossenem Code des Chipherstellers. Andere Apps nutzen für gewöhnliche Videos den Software-Decoder in der Sandbox. Videos, die über den Mediaplayer des Systems abgespielt werden, und Videovorschaubilder bleiben im Software-Decoder. Die App wird neu gestartet, wenn du das änderst."</string>
     <string name="tally_hw_video_decoding_all_summary">"Jede App decodiert Videos mit dem Hardware-Decoder. Das spart Akku und spielt hochauflösende Videos flüssiger ab."</string>
     <string name="tally_hw_video_decoding_never_default_title">"Nie (Standard)"</string>
-    <string name="tally_hw_video_decoding_never_summary">"Kein Video nutzt den Hardware-Decoder, und kopiergeschützte Videos erhalten schwächeren Schutz. Daher spielen manche Streamingdienste sie in geringerer Qualität oder gar nicht ab."</string>
-    <string name="tally_hw_video_decoding_never_summary_without_protected">"Jede App decodiert Videos mit dem Software-Decoder in der Sandbox."</string>
+    <string name="tally_hw_video_decoding_never_summary">"Jede App decodiert gewöhnliche Videos mit dem Software-Decoder in der Sandbox."</string>
     <string name="tally_hw_video_decoding_summary_after_restart">"Nach Neustart: <xliff:g id="choice" example="All video">%1$s</xliff:g>"</string>
     <string name="tally_hw_video_decoding_footer">"Der Hardware-Decoder ist geschlossener Code des Chipherstellers, mit eigenem Treiber und eigener Firmware, und ein schädliches Video, das ihn erreicht, kann diese angreifen. Der Software-Decoder läuft in einer Sandbox. Er verbraucht mehr Akku und kann bei hohen Auflösungen ruckeln. Eine Änderung wird nach einem Neustart des Smartphones wirksam."</string>
     <string name="tally_hotspot_clients_note">"Ein Gerät wählt seinen Namen selbst, daher kann ein Name falsch sein. Die meisten Geräte zeigen eine zufällige MAC-Adresse, und manche ändern sie bei jeder Verbindung."</string>

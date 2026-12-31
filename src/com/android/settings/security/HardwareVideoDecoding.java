@@ -12,30 +12,28 @@ import android.os.SystemProperties;
 import com.android.settings.R;
 
 /**
- * Hardware video decoding: which video apps may decode with the device's hardware decoders
- * instead of the sandboxed software decoders. Never by default. The device applies the user's
- * choice at the next boot and reports the state of the running boot, so a change waits for a
- * restart.
+ * Hardware video decoding: which apps may decode video with the device's hardware decoders instead
+ * of the sandboxed software decoders, and whether protected video uses them with hardware-backed
+ * Widevine. Never and off by default. The device applies both at the next boot and reports the
+ * state of the running boot, so a change waits for a restart.
  */
 public final class HardwareVideoDecoding {
-    /** No hardware decoder. */
-    public static final int NEVER = 0;
+    /** No hardware decoder for ordinary video. */
+    public static final int NEVER = AswUseHardwareVideoDecoding.MODE_NEVER;
     /** The hardware decoders for all video. */
-    public static final int ALL_VIDEO = 1;
-    /**
-     * The hardware decoders for protected video only, with hardware-backed Widevine. With every
-     * other choice, protected video is protected in software only.
-     */
-    public static final int PROTECTED_VIDEO = 2;
+    public static final int ALL_VIDEO = AswUseHardwareVideoDecoding.MODE_ALL_VIDEO;
     /** The hardware decoders for the apps the user selects (AswUseHardwareVideoDecoding). */
     public static final int SELECTED_APPS = AswUseHardwareVideoDecoding.MODE_SELECTED_APPS;
 
-    /** The user's choice, which only Settings may set ("0", "1", "2" or "3"). */
-    public static final IntSysProperty SETTING = new IntSysProperty(
+    // What the device reads and only Settings may set: the choice, or its form with protected video.
+    private static final IntSysProperty SETTING = new IntSysProperty(
             AswUseHardwareVideoDecoding.MODE_PROPERTY, NEVER,
-            NEVER, ALL_VIDEO, PROTECTED_VIDEO, SELECTED_APPS);
+            NEVER, ALL_VIDEO, SELECTED_APPS,
+            AswUseHardwareVideoDecoding.withProtectedVideo(NEVER),
+            AswUseHardwareVideoDecoding.withProtectedVideo(ALL_VIDEO),
+            AswUseHardwareVideoDecoding.withProtectedVideo(SELECTED_APPS));
 
-    // The state of the running boot, set by the device at boot ("0", "1", "2" or "3").
+    // The state of the running boot, set by the device at boot, with the same values.
     private static final String BOOT_STATE = "ro.vendor.diamaneos.hw_video_decode";
 
     private HardwareVideoDecoding() {}
@@ -45,7 +43,7 @@ public final class HardwareVideoDecoding {
         return context.getResources().getBoolean(R.bool.config_show_hardware_video_decoding);
     }
 
-    /** Whether the device offers protected video only (a device overlay sets it). */
+    /** Whether the device offers protected video (a device overlay sets it). */
     public static boolean offersProtectedVideo(Context context) {
         return context.getResources().getBoolean(
                 R.bool.config_hardware_video_decoding_protected_video);
@@ -57,7 +55,35 @@ public final class HardwareVideoDecoding {
                 R.bool.config_hardware_video_decoding_selected_apps);
     }
 
-    /** Whether the user's choice differs from the state of the running boot. */
+    /** The user's choice for ordinary video: NEVER, ALL_VIDEO or SELECTED_APPS. */
+    public static int getChoice() {
+        return AswUseHardwareVideoDecoding.getMode();
+    }
+
+    /**
+     * Whether protected video uses the hardware decoders, with hardware-backed Widevine. Otherwise
+     * it is protected in software only.
+     */
+    public static boolean isProtectedVideoOn(Context context) {
+        return SETTING.get(context) != getChoice();
+    }
+
+    /** Stores the choice for ordinary video. Protected video stays as it is. */
+    public static boolean setChoice(Context context, int choice) {
+        return store(context, choice, isProtectedVideoOn(context));
+    }
+
+    /** Turns protected video on or off. The choice for ordinary video stays as it is. */
+    public static boolean setProtectedVideo(Context context, boolean on) {
+        return store(context, getChoice(), on);
+    }
+
+    private static boolean store(Context context, int choice, boolean protectedVideo) {
+        return SETTING.put(context, protectedVideo
+                ? AswUseHardwareVideoDecoding.withProtectedVideo(choice) : choice);
+    }
+
+    /** Whether what the user chose differs from the state of the running boot. */
     public static boolean isRestartPending(Context context) {
         String boot = SystemProperties.get(BOOT_STATE);
         if (boot.isEmpty()) {
