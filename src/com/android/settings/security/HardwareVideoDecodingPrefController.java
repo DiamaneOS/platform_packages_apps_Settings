@@ -5,7 +5,9 @@
 package com.android.settings.security;
 
 import android.content.Context;
+import android.ext.settings.RemoteKeyProvisioningSettings;
 import android.text.TextUtils;
+import android.widget.Toast;
 
 import androidx.preference.Preference;
 import androidx.preference.PreferenceScreen;
@@ -14,11 +16,13 @@ import com.android.settings.R;
 import com.android.settings.applications.AswAdapterUseHardwareVideoDecoding;
 import com.android.settings.ext.IntSettingPrefController;
 import com.android.settings.ext.RadioButtonPickerFragment2;
+import com.android.settings.network.RemoteProvisioningSetup;
 
 /**
  * Exploit protection > Hardware video decoding, on devices that can apply the choice: the entry
  * and its page with the choices. Protected video only is shown disabled where the device does not
- * offer it. Selected apps is shown where the device offers it, with a link to the app list.
+ * offer it, and asks first where it does. Selected apps is shown where the device offers it, with
+ * a link to the app list.
  */
 public class HardwareVideoDecodingPrefController extends IntSettingPrefController {
 
@@ -36,13 +40,12 @@ public class HardwareVideoDecodingPrefController extends IntSettingPrefControlle
 
     @Override
     protected void getEntries(Entries entries) {
-        boolean offersProtected = HardwareVideoDecoding.offersProtectedVideo(mContext);
-        if (offersProtected) {
+        if (HardwareVideoDecoding.offersProtectedVideo(mContext)) {
             entries.add(R.string.tally_hw_video_decoding_protected_title,
                     R.string.tally_hw_video_decoding_protected_summary,
                     HardwareVideoDecoding.PROTECTED_VIDEO);
         } else {
-            entries.add(getText(R.string.tally_hw_video_decoding_protected_unavailable_title),
+            entries.add(getText(R.string.tally_hw_video_decoding_protected_title),
                     getText(R.string.screensaver_unavailable_due_to_mode),
                     HardwareVideoDecoding.PROTECTED_VIDEO, false);
         }
@@ -54,15 +57,11 @@ public class HardwareVideoDecodingPrefController extends IntSettingPrefControlle
                     R.string.tally_hw_video_decoding_selected_summary,
                     HardwareVideoDecoding.SELECTED_APPS);
         }
-        if (offersProtected) {
-            entries.add(R.string.tally_hw_video_decoding_never_title,
-                    R.string.tally_hw_video_decoding_never_summary,
-                    HardwareVideoDecoding.NEVER);
-        } else {
-            entries.add(R.string.tally_hw_video_decoding_never_default_title,
-                    R.string.tally_hw_video_decoding_never_summary_without_protected,
-                    HardwareVideoDecoding.NEVER);
-        }
+        entries.add(R.string.tally_hw_video_decoding_never_default_title,
+                HardwareVideoDecoding.offersProtectedVideo(mContext)
+                        ? R.string.tally_hw_video_decoding_never_summary
+                        : R.string.tally_hw_video_decoding_never_summary_without_protected,
+                HardwareVideoDecoding.NEVER);
     }
 
     @Override
@@ -78,22 +77,54 @@ public class HardwareVideoDecodingPrefController extends IntSettingPrefControlle
 
     @Override
     protected boolean setValue(int val) {
-        boolean stored = super.setValue(val);
-        // The choice is a system property, which has no observer: rebuild the page once the
-        // tap is handled, so the restart note follows the choice. A choice that differs from the
-        // running boot also offers a restart. Going back to the running boot needs none.
         RadioButtonPickerFragment2 page = fragment;
-        if (stored && page != null) {
-            mContext.getMainThreadHandler().post(() -> {
-                if (page.isAdded()) {
-                    page.updateCandidates();
-                    if (page.isResumed() && HardwareVideoDecoding.isRestartPending(mContext)) {
-                        HardwareVideoDecodingRestartDialog.show(page);
-                    }
+        if (val == HardwareVideoDecoding.PROTECTED_VIDEO) {
+            // Hardware-backed Widevine keeps writing to the phone's secure storage. So this never
+            // stores the choice: the page stays at the present one until the user has confirmed
+            // the dialog, which stores the new one.
+            if (page != null) {
+                if (RemoteKeyProvisioningSettings.needsNames(mContext)) {
+                    // Without the device's names Widevine gets no certificate.
+                    RemoteProvisioningSetup.check(whyNot -> askForProtectedVideo(page, whyNot));
+                } else {
+                    askForProtectedVideo(page, 0);
                 }
-            });
+            }
+            return false;
+        }
+        boolean stored = super.setValue(val);
+        if (stored && page != null) {
+            onStored(page);
         }
         return stored;
+    }
+
+    private static void askForProtectedVideo(RadioButtonPickerFragment2 page, int whyNot) {
+        if (!page.isResumed()) {
+            return;
+        }
+        if (whyNot == 0) {
+            ProtectedVideoDialog.show(page);
+        } else {
+            Toast.makeText(page.requireContext(), whyNot, Toast.LENGTH_LONG).show();
+        }
+    }
+
+    /**
+     * The choice is a system property, which has no observer: rebuild the page once the tap is
+     * handled, so the restart note follows the choice. A choice that differs from the running
+     * boot also offers a restart. Going back to the running boot needs none.
+     */
+    static void onStored(RadioButtonPickerFragment2 page) {
+        page.requireContext().getMainThreadHandler().post(() -> {
+            if (page.isAdded()) {
+                page.updateCandidates();
+                if (page.isResumed()
+                        && HardwareVideoDecoding.isRestartPending(page.requireContext())) {
+                    HardwareVideoDecodingRestartDialog.show(page);
+                }
+            }
+        });
     }
 
     @Override
@@ -110,9 +141,11 @@ public class HardwareVideoDecodingPrefController extends IntSettingPrefControlle
 
     @Override
     public void addPrefsAfterList(RadioButtonPickerFragment2 fragment, PreferenceScreen screen) {
-        CharSequence footer = getText(HardwareVideoDecoding.offersProtectedVideo(mContext)
-                ? R.string.tally_hw_video_decoding_footer
-                : R.string.tally_hw_video_decoding_footer_without_protected);
+        CharSequence footer = getText(R.string.tally_hw_video_decoding_footer);
+        if (HardwareVideoDecoding.offersProtectedVideo(mContext)) {
+            footer = TextUtils.concat(footer, "\n\n",
+                    getText(R.string.tally_hw_video_decoding_footer_protected));
+        }
         if (HardwareVideoDecoding.offersSelectedApps(mContext)) {
             // The apps to select. Only while the choice is Selected apps.
             Preference apps = new Preference(screen.getContext());

@@ -18,6 +18,7 @@ import com.android.settings.network.RkpNamesClient.Answer;
 import com.android.settings.network.RkpNamesClient.Request;
 
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.IntConsumer;
 
 /**
  * Turns attestation key provisioning on where KeyMint may still need the device's names. A check
@@ -25,7 +26,7 @@ import java.util.concurrent.ThreadLocalRandom;
  * {@link RemoteProvisioningDialog}, and only its button starts the write. The chosen server is
  * stored once certificate requests work.
  */
-final class RemoteProvisioningSetup {
+public final class RemoteProvisioningSetup {
 
     private static final RkpNamesClient sClient = new RkpNamesClient(new RkpNamesClient.Platform() {
         private final Handler mHandler = new Handler(Looper.getMainLooper());
@@ -52,6 +53,19 @@ final class RemoteProvisioningSetup {
     });
 
     private RemoteProvisioningSetup() {}
+
+    /**
+     * For a choice elsewhere that needs certificate requests to work and stores something itself.
+     * Writes nothing. The answer is the text that says why not, or 0.
+     */
+    public static void check(IntConsumer onAnswer) {
+        sClient.send(Request.CHECK, answer -> onAnswer.accept(switch (answer) {
+            case WORKS -> 0;
+            case WORKS_STORAGE_FULL -> R.string.tally_remote_provisioning_storage_full;
+            case NONE -> R.string.tally_remote_provisioning_no_answer;
+            default -> R.string.tally_protected_video_needs_provisioning;
+        }));
+    }
 
     /** Turns it on, or shows the dialog first. */
     static void start(Fragment page, int server) {
