@@ -60,32 +60,42 @@ final class RkpNamesClient {
     static final int MAX_POLLS = 650;
 
     private final Platform mPlatform;
-    private boolean mRunning;
+    /** The request that runs, or null. */
+    private Request mRunning;
+    private Consumer<Answer> mOnAnswer;
 
     RkpNamesClient(Platform platform) {
         mPlatform = platform;
     }
 
-    /** Main thread only. Returns false and asks nothing while another request runs. */
+    /**
+     * Main thread only. A check while another check runs takes over its answer, which then goes to
+     * the newest asker only. Otherwise returns false and asks nothing while a request runs.
+     */
     boolean send(Request request, Consumer<Answer> onAnswer) {
-        if (mRunning) {
+        if (mRunning != null && (mRunning != Request.CHECK || request != Request.CHECK)) {
             return false;
         }
-        int number = mPlatform.newNumber();
-        mPlatform.setProperty(request.property, Integer.toString(number));
-        mRunning = true;
-        poll(number, MAX_POLLS, onAnswer);
+        mOnAnswer = onAnswer;
+        if (mRunning == null) {
+            mRunning = request;
+            int number = mPlatform.newNumber();
+            mPlatform.setProperty(request.property, Integer.toString(number));
+            poll(number, MAX_POLLS);
+        }
         return true;
     }
 
-    private void poll(int number, int left, Consumer<Answer> onAnswer) {
+    private void poll(int number, int left) {
         mPlatform.postDelayed(() -> {
             Answer answer = parse(mPlatform.getProperty(RESULT_PROPERTY), number);
             if (answer == null && left > 1) {
-                poll(number, left - 1, onAnswer);
+                poll(number, left - 1);
                 return;
             }
-            mRunning = false;
+            Consumer<Answer> onAnswer = mOnAnswer;
+            mRunning = null;
+            mOnAnswer = null;
             onAnswer.accept(answer != null ? answer : Answer.NONE);
         }, POLL_MILLIS);
     }

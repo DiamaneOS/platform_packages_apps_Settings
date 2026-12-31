@@ -20,6 +20,8 @@ import android.content.Context;
 import android.ext.settings.RemoteKeyProvisioningSettings;
 import android.text.TextUtils;
 
+import androidx.annotation.NonNull;
+import androidx.lifecycle.LifecycleOwner;
 import androidx.preference.PreferenceScreen;
 
 import com.android.settings.R;
@@ -38,6 +40,15 @@ public class RemoteProvisioningPrefController extends IntSettingPrefController {
             return UNSUPPORTED_ON_DEVICE;
         }
         return super.getAvailabilityStatus();
+    }
+
+    @Override
+    public void onResume(@NonNull LifecycleOwner owner) {
+        super.onResume(owner);
+        if (fragment != null) {
+            // The page is open, so the notification has nothing left to say.
+            RemoteProvisioningNotice.settle(mContext);
+        }
     }
 
     @Override
@@ -60,6 +71,13 @@ public class RemoteProvisioningPrefController extends IntSettingPrefController {
     }
 
     @Override
+    protected void onCurrentValueChosen(int val) {
+        if (val == RemoteKeyProvisioningSettings.OFF) {
+            RemoteProvisioningSetup.keepOff(mContext);
+        }
+    }
+
+    @Override
     protected boolean setValue(int val) {
         if (!RemoteKeyProvisioningSettings.needsNames(mContext)
                 || getCurrentValue() != RemoteKeyProvisioningSettings.OFF
@@ -68,7 +86,8 @@ public class RemoteProvisioningPrefController extends IntSettingPrefController {
         }
         // Turning it on: the page stays at Off until certificate requests work.
         if (fragment != null) {
-            RemoteProvisioningSetup.start(fragment, val);
+            RemoteProvisioningSetup.start(fragment.requireActivity(),
+                    fragment.getChildFragmentManager(), val, on -> {});
         }
         return false;
     }

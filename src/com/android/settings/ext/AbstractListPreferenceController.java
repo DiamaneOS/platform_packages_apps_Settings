@@ -61,6 +61,9 @@ public abstract class AbstractListPreferenceController extends BasePreferenceCon
     protected abstract int getCurrentValue();
     protected abstract boolean setValue(int val);
 
+    /** The user has tapped the value that is set already. */
+    protected void onCurrentValueChosen(int val) {}
+
     @Override
     public void updateState(Preference p) {
         if (entries == null) {

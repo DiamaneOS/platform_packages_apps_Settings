@@ -4,17 +4,21 @@
  */
 package com.android.settings.network;
 
+import android.app.Activity;
 import android.app.Dialog;
+import android.content.DialogInterface;
 import android.os.Bundle;
 import android.view.KeyEvent;
 import android.widget.Button;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
-import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 
 import com.android.settings.R;
 import com.android.settings.core.instrumentation.InstrumentedDialogFragment;
+
+import java.util.function.Consumer;
 
 /**
  * Says what turning attestation key provisioning on stores in the phone, and what could go wrong,
@@ -25,8 +29,13 @@ public class RemoteProvisioningDialog extends InstrumentedDialogFragment {
     private static final String TAG = "RemoteProvisioningDialog";
     private static final String KEY_SERVER = "server";
 
-    static void show(Fragment host, int server) {
-        FragmentManager manager = host.getChildFragmentManager();
+    /** For an activity that shows only this dialog and has to know how it ended. */
+    interface Host {
+        /** Also if certificate requests still fail or nothing was stored. */
+        void onProvisioningAnswered(boolean on);
+    }
+
+    static void show(FragmentManager manager, int server) {
         if (manager.isStateSaved() || manager.findFragmentByTag(TAG) != null) {
             return;
         }
@@ -49,8 +58,9 @@ public class RemoteProvisioningDialog extends InstrumentedDialogFragment {
                 .setTitle(R.string.tally_remote_provisioning_dialog_title)
                 .setMessage(R.string.tally_remote_provisioning_dialog_message)
                 .setPositiveButton(R.string.confirmation_turn_on,
-                        (d, which) -> RemoteProvisioningSetup.storeNames(requireContext(), server))
-                .setNegativeButton(R.string.cancel, null)
+                        (d, which) -> RemoteProvisioningSetup.storeNames(
+                                requireContext(), server, answerTo(getActivity())))
+                .setNegativeButton(R.string.cancel, (d, which) -> d.cancel())
                 .create();
         // An app must not lead the user to the button by covering the text.
         dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE)
@@ -64,5 +74,15 @@ public class RemoteProvisioningDialog extends InstrumentedDialogFragment {
             return false;
         });
         return dialog;
+    }
+
+    @Override
+    public void onCancel(@NonNull DialogInterface dialog) {
+        super.onCancel(dialog);
+        answerTo(getActivity()).accept(false);
+    }
+
+    private static Consumer<Boolean> answerTo(Activity activity) {
+        return activity instanceof Host host ? host::onProvisioningAnswered : on -> {};
     }
 }

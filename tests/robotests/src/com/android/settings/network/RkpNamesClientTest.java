@@ -22,7 +22,7 @@ import java.util.List;
 /** Plain JUnit: {@link RkpNamesClient} uses no Android classes. */
 public class RkpNamesClientTest {
 
-    private static class FakePlatform implements RkpNamesClient.Platform {
+    static class FakePlatform implements RkpNamesClient.Platform {
         final List<String> set = new ArrayList<>();
         final ArrayDeque<Runnable> posted = new ArrayDeque<>();
         String result = "";
@@ -87,6 +87,23 @@ public class RkpNamesClientTest {
 
         assertTrue(mClient.send(Request.CHECK, mAnswers::add));
         assertEquals(2, mPlatform.set.size());
+    }
+
+    /** The user leaves one page during its check and asks on another, or asks again. */
+    @Test
+    public void send_checkDuringACheck_takesOverItsAnswer() {
+        List<Answer> newest = new ArrayList<>();
+        assertTrue(mClient.send(Request.CHECK, mAnswers::add));
+        assertTrue(mClient.send(Request.CHECK, newest::add));
+        assertFalse(mClient.send(Request.STORE, mAnswers::add));
+        assertEquals(Arrays.asList("diamaneos.rkpnames.check=101"), mPlatform.set);
+        assertEquals(1, mPlatform.posted.size());
+
+        mPlatform.result = "101 needed";
+        mPlatform.run(1);
+        assertEquals(Arrays.asList(Answer.NEEDED), newest);
+        assertTrue(mAnswers.isEmpty());
+        assertTrue(mPlatform.posted.isEmpty());
     }
 
     /** Settings was killed during a request. The next one does not take the old answer. */

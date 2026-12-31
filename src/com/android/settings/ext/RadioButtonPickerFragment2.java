@@ -34,9 +34,13 @@ public class RadioButtonPickerFragment2 extends RadioButtonPickerFragment {
     private AbstractListPreferenceController prefController;
 
     public static void fillArgs(Preference pref, AbstractListPreferenceController pc, boolean isForWork) {
-        Bundle args = pref.getExtras();
-        args.putString(KEY_PREF_CONTROLLER_CLASS, pc.getClass().getName());
-        args.putString(KEY_PREF_KEY, pc.getPreferenceKey());
+        fillArgs(pref.getExtras(), pc.getClass(), pc.getPreferenceKey(), isForWork);
+    }
+
+    public static void fillArgs(Bundle args, Class<? extends AbstractListPreferenceController> pc,
+            String prefKey, boolean isForWork) {
+        args.putString(KEY_PREF_CONTROLLER_CLASS, pc.getName());
+        args.putString(KEY_PREF_KEY, prefKey);
         args.putBoolean(EXTRA_FOR_WORK, isForWork);
     }
 
@@ -151,6 +155,7 @@ public class RadioButtonPickerFragment2 extends RadioButtonPickerFragment {
     @Override
     protected boolean setDefaultKey(String key) {
         if (key.equals(getDefaultKey())) {
+            prefController.onCurrentValueChosen(Integer.parseInt(key));
             return true;
         }
 

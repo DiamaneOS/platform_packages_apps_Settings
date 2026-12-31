@@ -322,6 +322,28 @@
                 android:value="@string/menu_key_network" />
         </activity>
 
+        <!-- Setup asks about attestation key provisioning. Only setup and apps signed
+             with the platform key can open this. -->
+        <activity android:name=".network.RemoteProvisioningActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:label="@string/remote_provisioning_title"
+            android:permission="android.permission.NETWORK_SETUP_WIZARD"
+            android:theme="@style/Transparent">
+            <intent-filter>
+                <action android:name="de.diamaneos.settings.KEEP_KEY_PROVISIONING_OFF" />
+                <action android:name="de.diamaneos.settings.TURN_ON_KEY_PROVISIONING" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+        <receiver android:name=".network.RemoteProvisioningNotice"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
         <!-- Wireless Controls -->
         <activity
             android:name=".Settings$NetworkDashboardActivity"
